@@ -1,11 +1,11 @@
-const CACHE_NAME = "filmpicker-v8";
+const CACHE_NAME = "filmpicker-v9";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.png",
   "./films.js?v=7",
-  "./app.js?v=7"
+  "./app.js?v=8"
 ];
 
 self.addEventListener("install", (event) => {
@@ -31,8 +31,10 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
+  // cache: "no-cache" wymusza sprawdzenie u serwera zamiast brania pliku z pamięci HTTP
+  // przeglądarki (GitHub Pages pozwala ją trzymać ~10 min), więc nowa wersja widać od razu.
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" })
       .then(async (response) => {
         if (response.ok) {
           const cache = await caches.open(CACHE_NAME);

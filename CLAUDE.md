@@ -61,11 +61,16 @@ porównanie z `grkitId` filmów. Nowości = link do https://grkit.app/install/#e
 ## Konwencje / przy zmianach
 - **Wersja aplikacji** (wymóg użytkownika): widoczna obok nazwy w nagłówku, `<span id="app-version">vX.Y</span>`
   w `index.html`. Przy każdej modyfikacji aplikacji podbij ją: drobna zmiana/poprawka → +0.1
-  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a).
+  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a); 2.1 = automatyczne odświeżanie PWA.
 - Ścieżki względne (`./…`) — wymagane dla GitHub Pages.
 - **Po zmianie plików podbij wersję**: `CACHE_NAME` w `sw.js` i `?v=N` przy `films.js` i `app.js`
-  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v8, skrypty `?v=7`).
-  To techniczny numer cache, niezależny od wersji aplikacji powyżej.
+  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v9, `films.js?v=7`, `app.js?v=8`).
+  To techniczny numer cache, niezależny od wersji aplikacji powyżej. Zmiana `CACHE_NAME` = zmiana
+  bajtów `sw.js`, a to wyzwala aktualizację u użytkowników — bez niej zainstalowane PWA nie odświeżą się.
+- Aktualizacja PWA (od v2.1): SW pobiera pliki z `cache: "no-cache"` (omija ~10-min HTTP cache
+  GitHub Pages). `app.js` przy powrocie do aplikacji (`visibilitychange`/`pageshow`) woła
+  `registration.update()`; po `controllerchange` przeładowuje stronę, ale tylko gdy ankieta jest pusta
+  albo aplikacja jest w tle (nie gubi odpowiedzi). Pierwsza instalacja nie przeładowuje.
 - DOM budowany helperem `make(tag, className, text)` (textContent, bez innerHTML).
 - `console.error` po polsku; błędy `localStorage` łapane.
 - Brak testów jednostkowych, lintera i builda; Node nie jest zainstalowany (jest Python 3.14).

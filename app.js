@@ -491,8 +491,42 @@
   if (updateState.status === "idle") checkForNewFilmlooks();
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch((error) => {
-      console.error("Nie udało się zarejestrować service workera FilmPicker.", error);
+    // Aplikacja z ekranu początkowego iPhone'a jest zwykle tylko wybudzana, a nie uruchamiana
+    // od nowa, więc sama nie pobrałaby nowej wersji. Przy każdym powrocie sprawdzamy więc,
+    // czy jest nowy service worker, a gdy przejmie stronę — przeładowujemy ją.
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let reloadPending = false;
+    const reloadIfIdle = () => {
+      // Nie przerywaj wypełniania ankiety: poczekaj, aż aplikacja zejdzie w tło.
+      if (reloadPending && (Object.keys(answers).length === 0 || document.visibilityState === "hidden")) {
+        reloadPending = false;
+        window.location.reload();
+      }
+    };
+
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController) return; // pierwsza instalacja — strona jest już aktualna
+      reloadPending = true;
+      reloadIfIdle();
     });
+
+    navigator.serviceWorker.register("./sw.js")
+      .then((registration) => {
+        const checkForAppUpdate = () => {
+          registration.update().catch((error) => {
+            console.error("Nie udało się sprawdzić aktualizacji FilmPicker.", error);
+          });
+        };
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") checkForAppUpdate();
+          else reloadIfIdle();
+        });
+        window.addEventListener("pageshow", (event) => {
+          if (event.persisted) checkForAppUpdate();
+        });
+      })
+      .catch((error) => {
+        console.error("Nie udało się zarejestrować service workera FilmPicker.", error);
+      });
   }
 })();
