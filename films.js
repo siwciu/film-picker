@@ -588,11 +588,17 @@ function eligibleFilms(answers) {
   return FILMS;
 }
 
+// Dopasowanie 0–3; brak osi albo odpowiedzi w `fit` = 0 (nie rzuca błędu).
+function fitValue(film, key, answer) {
+  const axis = film.fit[key];
+  return (axis && axis[answer]) || 0;
+}
+
 function scoreFilm(film, answers) {
   let score = 0;
   for (const [key, weight] of Object.entries(WEIGHTS)) {
     const answer = answers[key];
-    if (answer) score += weight * (film.fit[key][answer] || 0);
+    if (answer) score += weight * fitValue(film, key, answer);
   }
   return score;
 }
@@ -611,7 +617,7 @@ function scoreBreakdown(film, answers) {
   const parts = [];
   for (const [key, weight] of Object.entries(WEIGHTS)) {
     const value = answers[key];
-    const points = value ? weight * (film.fit[key][value] || 0) : 0;
+    const points = value ? weight * fitValue(film, key, value) : 0;
     if (points > 0) parts.push({ key, value, points });
   }
   return parts.sort((a, b) => b.points - a.points);

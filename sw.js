@@ -1,10 +1,10 @@
-const CACHE_NAME = "filmpicker-v10";
+const CACHE_NAME = "filmpicker-v11";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.png",
-  "./films.js?v=8",
+  "./films.js?v=9",
   "./app.js?v=9"
 ];
 
