@@ -26,7 +26,11 @@ Logo w nagłówku i ikona PWA korzystają z `icon.png`.
 
 ## Katalog i rekomendacje
 
-Katalog w `films.js` jest przypięty do GRKit v1.6.4 i zawiera 22 profile kolorowe oraz 8 czarno-białych. `app.js` punktuje dopasowanie na podstawie pięciu odpowiedzi i po każdym kroku pokazuje aktualne typy; wynik zawsze zawiera trzy propozycje.
+Katalog w `films.js` jest przypięty do GRKit v1.6.4 i zawiera 22 profile kolorowe oraz 8 czarno-białych, każdy z opisem i informacją, do czego najlepiej się nadaje.
+
+Ankieta ma cztery niezależne pytania: kolor czy cz-b, temat kadru, światło (pora dnia i pogoda w jednym pytaniu) oraz oczekiwany efekt (opcje zależą od wyboru kolor / cz-b). Każdy film ma w `films.js` ocenę dopasowania 0–3 dla każdej odpowiedzi; ranking to ich ważona suma, a przy remisie wygrywa film bardziej wyspecjalizowany. Wynik zawsze zawiera trzy propozycje.
+
+Zbalansowanie drzewa (czy każdy film da się wylosować i czy żaden nie dominuje) sprawdza `tools/balance.html` — otwórz go przez lokalny serwer po każdej zmianie ocen.
 
 Filmlooki są dopasowaniami symulacji LUT, nie dokładnymi odpowiednikami filmów. Efekty GRKit nie dodają ziarna ani halacji. [Oficjalne informacje GRKit](https://github.com/ahonn/grkit/blob/v1.6.4/effects/NOTICE.md).
 
@@ -61,6 +65,10 @@ All asset paths are relative, so the app also works from a GitHub Pages reposito
 
 ### Catalog and recommendations
 
-The catalog in `films.js` is based on GRKit v1.6.4 and contains 22 color profiles and 8 black-and-white profiles. `app.js` scores matches based on five answers and refreshes the current picks after each step; the final result always contains three suggestions.
+The catalog in `films.js` is based on GRKit v1.6.4 and contains 22 color profiles and 8 black-and-white profiles, each with a description and what it is best for.
+
+The questionnaire asks four independent questions: color or black and white, subject, light (time of day and weather combined), and the desired look (options depend on the color / B&W choice). Every film has a 0–3 fit score for each answer in `films.js`; the ranking is their weighted sum, and ties go to the more specialized film. The result always contains three suggestions.
+
+`tools/balance.html` checks the decision tree's balance (every film reachable, none dominating) — open it via the local server after changing the scores.
 
 Film looks are LUT-simulation matches, not exact film equivalents. GRKit effects do not add grain or halation. See the [official GRKit information](https://github.com/ahonn/grkit/blob/v1.6.4/effects/NOTICE.md).

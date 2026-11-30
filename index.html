@@ -84,6 +84,7 @@
       transition: transform .12s, border-color .15s, background .15s;
     }
     .option:hover, .option:focus-visible { border-color: var(--accent); background: var(--surface-raised); outline: none; }
+    .option.selected { border-color: var(--accent); background: var(--accent-dark); }
     .option-icon { width: 31px; flex: 0 0 31px; text-align: center; font-size: 23px; }
     .option-label { font-size: 14px; font-weight: 680; line-height: 1.25; }
     .option-note { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 450; }
@@ -108,6 +109,8 @@
     .film-name { margin: 3px 0 2px; font-size: 21px; line-height: 1.2; letter-spacing: -.03em; }
     .film-kind { color: var(--muted); font-size: 11px; }
     .film-desc { margin: 11px 0 0; color: #dedee2; font-size: 13px; }
+    .best-for { margin: 9px 0 0; color: var(--muted); font-size: 12px; }
+    .best-for strong { color: var(--text); font-weight: 650; }
     .match-reason { margin: 9px 0 0; color: var(--accent); font-size: 11px; }
     .catalog-intro { margin: 9px 0 18px; color: var(--muted); font-size: 14px; }
     .catalog-list { display: grid; gap: 9px; padding-bottom: 20px; }
@@ -158,7 +161,7 @@
 
     <main id="wizard-view">
       <div id="progress-wrap" class="progress-wrap" aria-label="Postęp">
-        <div class="progress-label"><span id="step-label">Krok 1 z 5</span><span id="answer-count">Wybierz odpowiedź</span></div>
+        <div class="progress-label"><span id="step-label">Krok 1 z 4</span><span id="answer-count">Wybierz odpowiedź</span></div>
         <div class="progress" id="progress" aria-hidden="true"></div>
       </div>
       <section id="wizard-content" aria-live="polite"></section>
@@ -167,13 +170,13 @@
     <main id="catalog-view" hidden>
       <p class="eyebrow" id="catalog-eyebrow">Przewodnik po efektach</p>
       <h1 id="catalog-title">Wszystkie filmlooki</h1>
-      <p class="catalog-intro" id="catalog-intro">30 wbudowanych efektów GRKit v1.6.4. Wybierz kategorię pytań, by znaleźć styl dla swojej sceny.</p>
+      <p class="catalog-intro" id="catalog-intro">30 wbudowanych efektów GRKit v1.6.4 z opisem, do czego najlepiej się nadają.</p>
       <div class="catalog-list" id="catalog-list"></div>
       <p class="source-note"><span id="catalog-source-copy">Efekty GRKit są dopasowaniami symulacji LUT, a nie dokładnymi odpowiednikami filmu. Nie dodają ziarna ani halacji.</span> <a id="catalog-source-link" href="https://grkit.app/install/#effects-label" target="_blank" rel="noreferrer">Źródło i podglądy GRKit ↗</a></p>
     </main>
     <footer class="footnote" id="footnote"><span id="footnote-copy">Filmlooki są dostępne w GRKit — świetnym projekcie ahonn dla aparatów RICOH GR.</span> <a id="footnote-link" href="https://grkit.app/" target="_blank" rel="noreferrer">Poznaj GRKit ↗</a></footer>
   </div>
-  <script src="./films.js" defer></script>
-  <script src="./app.js?v=6" defer></script>
+  <script src="./films.js?v=7" defer></script>
+  <script src="./app.js?v=7" defer></script>
 </body>
 </html>

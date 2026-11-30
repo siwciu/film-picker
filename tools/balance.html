@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>FilmPicker · test balansu drzewa</title>
+  <style>
+    body { font: 13px/1.4 system-ui, sans-serif; margin: 20px; background: #141418; color: #eee; }
+    table { border-collapse: collapse; margin: 0 0 24px; }
+    th, td { padding: 3px 10px; border-bottom: 1px solid #333; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .bad { color: #ff6b6b; font-weight: 700; }
+    .warn { color: #f59e0b; }
+  </style>
+</head>
+<body>
+  <h1>Balans drzewa decyzyjnego</h1>
+  <p>Wylicza wszystkie ścieżki odpowiedzi (każda kombinacja widocznych opcji) i liczy, jak często każdy film
+     trafia na 1. miejsce i do top 3. Czerwone = film nieosiągalny lub dominujący.</p>
+  <div id="out"></div>
+  <script src="../films.js"></script>
+  <script>
+    const DOMINANCE_LIMIT = 2.2; // maks. krotność „sprawiedliwego” udziału w top 3
+    const results = {};
+
+    function paths(kind) {
+      const list = [];
+      const [, subjectQ, lightQ, lookQ] = QUESTIONS;
+      for (const s of visibleOptions(subjectQ, { kind })) {
+        for (const l of visibleOptions(lightQ, { kind, subject: s.value })) {
+          for (const k of visibleOptions(lookQ, { kind, subject: s.value, light: l.value })) {
+            list.push({ kind, subject: s.value, light: l.value, look: k.value });
+          }
+        }
+      }
+      return list;
+    }
+
+    const out = document.getElementById("out");
+    for (const kind of ["color", "bw", "any"]) {
+      const all = paths(kind);
+      const pool = eligibleFilms({ kind });
+      const stats = new Map(pool.map((f) => [f.id, { name: f.name, first: 0, top3: 0 }]));
+      for (const answers of all) {
+        rankFilms(answers).slice(0, 3).forEach(({ film }, i) => {
+          const s = stats.get(film.id);
+          s.top3 += 1;
+          if (i === 0) s.first += 1;
+        });
+      }
+      const fair = (3 / pool.length) * all.length;
+      const rows = [...stats.values()].sort((a, b) => b.top3 - a.top3);
+      const problems = [];
+      let html = `<h2>${kind} — ${all.length} ścieżek, pula ${pool.length}, sprawiedliwy top3 ≈ ${fair.toFixed(1)}</h2>
+        <table><tr><th>Film</th><th>#1</th><th>top 3</th><th>% ścieżek</th><th>× fair</th></tr>`;
+      for (const r of rows) {
+        const ratio = r.top3 / fair;
+        const unreachable = kind !== "any" && r.first === 0;
+        const dominant = ratio > DOMINANCE_LIMIT;
+        if (unreachable) problems.push(`${r.name}: nigdy nie jest #1`);
+        if (dominant) problems.push(`${r.name}: dominuje (${ratio.toFixed(2)}× fair)`);
+        const cls = unreachable || dominant ? "bad" : ratio < 0.35 ? "warn" : "";
+        html += `<tr class="${cls}"><td>${r.name}</td><td>${r.first}</td><td>${r.top3}</td>
+          <td>${(100 * r.top3 / all.length).toFixed(1)}%</td><td>${ratio.toFixed(2)}</td></tr>`;
+      }
+      html += "</table>";
+      out.insertAdjacentHTML("beforeend", html);
+      results[kind] = { paths: all.length, problems, rows };
+    }
+    window.balanceResults = results;
+    const total = Object.values(results).flatMap((r) => r.problems);
+    out.insertAdjacentHTML("afterbegin", total.length
+      ? `<p class="bad">Problemy: ${total.join("; ")}</p>`
+      : `<p>✅ Każdy film jest osiągalny jako #1, żaden nie przekracza ${DOMINANCE_LIMIT}× sprawiedliwego udziału.</p>`);
+  </script>
+</body>
+</html>

@@ -1,207 +1,612 @@
+// Katalog filmlooków GRKit v1.6.4 i silnik rekomendacji FilmPicker.
+//
+// Każdy film ma macierz dopasowania `fit` w skali 0–3 dla trzech osi decyzji:
+//   subject – główny temat kadru,
+//   light   – sytuacja świetlna (pora dnia + pogoda + charakter światła w jednym pytaniu),
+//   look    – efekt, jaki fotograf chce uzyskać.
+// Brak klucza = 0. Pytanie „kind” (kolor / cz-b) tylko filtruje pulę.
+// Balans drzewa sprawdza tools/balance.html — uruchom go po każdej zmianie macierzy.
+
 const FILMS = [
+  // ── Kolor ────────────────────────────────────────────────────────────────
   {
-    id: "aerocolor-iv", name: "Aerocolor IV", kind: "color",
-    desc: "Wyrazisty, czysty kolor do ulicy, podróży i scen z mocnym światłem.",
-    tags: { subjects: ["street", "landscape", "architecture"], light: ["hard", "soft"], weather: ["clear"], palette: ["vivid", "cool"], mood: ["natural"] }
+    id: "aerocolor-iv", grkitId: "aerocolor-iv-v1", name: "Aerocolor IV", kind: "color",
+    desc: {
+      pl: "Film lotniczy: chłodne, głębokie błękity i wysoki kontrast. Niebo i szkło wychodzą bardzo graficznie.",
+      en: "Aerial film: cool, deep blues and high contrast. Skies and glass look strikingly graphic."
+    },
+    bestFor: {
+      pl: "architektura i krajobraz w pełnym słońcu, błękitne niebo",
+      en: "architecture and landscapes in full sun, blue skies"
+    },
+    fit: {
+      subject: { architecture: 3, landscape: 3, street: 1 },
+      light: { sun: 3, golden: 1 },
+      look: { cool: 3, vivid: 2, dramatic: 1 }
+    }
   },
   {
-    id: "astia-100f", name: "Astia 100F", kind: "color",
-    desc: "Łagodny kontrast i subtelne kolory; dobry do portretów oraz miękkiego światła.",
-    tags: { subjects: ["portrait", "street"], light: ["soft", "golden"], weather: ["cloudy", "fog"], palette: ["pastel", "natural"], mood: ["natural", "nostalgic"] }
+    id: "astia-100f", grkitId: "astia-100f-v1", name: "Astia 100F", kind: "color",
+    desc: {
+      pl: "Slajd o łagodnym kontraście i bardzo wiernej skórze. Spokojny, elegancki kolor bez przesady.",
+      en: "A low-contrast slide film with very faithful skin. Calm, elegant colour without exaggeration."
+    },
+    bestFor: {
+      pl: "portret w miękkim świetle, światło z okna, moda",
+      en: "portraits in soft light, window light, fashion"
+    },
+    fit: {
+      subject: { portrait: 3, nature: 1 },
+      light: { overcast: 3, indoor: 3, golden: 1 },
+      look: { natural: 3, soft: 2 }
+    }
   },
   {
-    id: "ektachrome-e100", name: "Ektachrome E100", kind: "color",
-    desc: "Przejrzysty, zdecydowany charakter slajdu do plenerów i mocnego światła.",
-    tags: { subjects: ["landscape", "travel", "architecture"], light: ["hard", "soft"], weather: ["clear"], palette: ["cool", "vivid"], mood: ["natural"] }
+    id: "ektachrome-e100", grkitId: "ektachrome-e100-v1", name: "Ektachrome E100", kind: "color",
+    desc: {
+      pl: "Czysty, neutralnie-chłodny slajd. Przejrzyste światło, czyste biele i wierne błękity wody i nieba.",
+      en: "A clean, neutral-to-cool slide film. Clear light, clean whites and faithful blues of water and sky."
+    },
+    bestFor: {
+      pl: "podróże i pejzaż w dobrym świetle, morze, góry",
+      en: "travel and landscapes in good light, sea, mountains"
+    },
+    fit: {
+      subject: { landscape: 2, everyday: 3, nature: 1 },
+      light: { sun: 3, overcast: 1 },
+      look: { cool: 2, natural: 3 }
+    }
   },
   {
-    id: "ektar-100", name: "Ektar 100", kind: "color",
-    desc: "Nasycone barwy i mocniejszy kontrast; szczególnie pasuje do krajobrazu i architektury.",
-    tags: { subjects: ["landscape", "nature", "architecture"], light: ["hard", "golden"], weather: ["clear"], palette: ["vivid", "warm"], mood: ["natural"] }
+    id: "ektar-100", grkitId: "ektar-100-edge-v1", name: "Ektar 100", kind: "color",
+    desc: {
+      pl: "Najbardziej nasycony negatyw: soczyste czerwienie i błękity, wyraźny kontrast. Mało łaskawy dla skóry.",
+      en: "The most saturated negative: juicy reds and blues, crisp contrast. Not flattering for skin."
+    },
+    bestFor: {
+      pl: "krajobraz i architektura w słońcu, kolorowe miasto",
+      en: "landscapes and architecture in sunlight, colourful cities"
+    },
+    fit: {
+      subject: { landscape: 3, architecture: 3, street: 1 },
+      light: { sun: 3, golden: 2 },
+      look: { vivid: 3, warm: 1, dramatic: 1 }
+    }
   },
   {
-    id: "eterna-500t", name: "Eterna 500T", kind: "color",
-    desc: "Stonowany, kinowy wygląd do wnętrz, wieczornych scen i światła sztucznego.",
-    tags: { subjects: ["night", "street", "portrait"], light: ["blue", "artificial"], weather: ["rain", "fog"], palette: ["cool", "cinematic"], mood: ["cinematic", "dramatic"] }
+    id: "eterna-500t", grkitId: "eterna-500t-3523xd-v1", name: "Eterna 500T", kind: "color",
+    desc: {
+      pl: "Kinowy film tungstenowy Fuji: przygaszone barwy, chłodne cienie, miękki kontrast. Nastrój zamiast efektu.",
+      en: "Fuji's tungsten cinema stock: muted colours, cool shadows, gentle contrast. Mood over punch."
+    },
+    bestFor: {
+      pl: "wnętrza, deszczowe ulice, wieczorne sceny w sztucznym świetle",
+      en: "interiors, rainy streets, evening scenes under artificial light"
+    },
+    fit: {
+      subject: { street: 2, portrait: 2, everyday: 2 },
+      light: { indoor: 3, moody: 3, night: 1, blue: 1 },
+      look: { cinematic: 3, cool: 1, soft: 1 }
+    }
   },
   {
-    id: "fujicolor-c200", name: "Fujicolor C200", kind: "color",
-    desc: "Przyjazny, uniwersalny kolor do codziennych kadrów, spacerów i podróży.",
-    tags: { subjects: ["street", "portrait", "travel"], light: ["hard", "soft", "golden"], weather: ["clear", "cloudy"], palette: ["natural", "warm"], mood: ["natural", "nostalgic"] }
+    id: "fujicolor-c200", grkitId: "c200-premier-v1", name: "Fujicolor C200", kind: "color",
+    desc: {
+      pl: "Prosty film amatorski: lekko chłodny, z zielonkawymi cieniami. Szczery, „pamiątkowy” kolor.",
+      en: "A simple consumer film: slightly cool with greenish shadows. Honest, snapshot-style colour."
+    },
+    bestFor: {
+      pl: "codzienność, spacery i zieleń w zwykłym dziennym świetle",
+      en: "everyday life, walks and greenery in ordinary daylight"
+    },
+    fit: {
+      subject: { everyday: 3, nature: 2, street: 1 },
+      light: { overcast: 3, sun: 1 },
+      look: { natural: 2, cool: 2 }
+    }
   },
   {
-    id: "fuji-160c", name: "Fuji 160C", kind: "color",
-    desc: "Miękki, żywy kolor do portretów i dziennych scen, bez skrajnego nasycenia.",
-    tags: { subjects: ["portrait", "street"], light: ["hard", "soft", "golden"], weather: ["clear", "cloudy"], palette: ["natural", "warm"], mood: ["natural"] }
+    id: "fuji-160c", grkitId: "fuji-160c-v1", name: "Fuji 160C", kind: "color",
+    desc: {
+      pl: "Profesjonalny negatyw z mocniejszym kontrastem i nasyceniem niż typowe filmy portretowe, ale nadal z czystą skórą.",
+      en: "A professional negative with more contrast and saturation than typical portrait films, yet still clean skin."
+    },
+    bestFor: {
+      pl: "ludzie w dziennym słońcu, imprezy plenerowe, moda",
+      en: "people in daylight sun, outdoor events, fashion"
+    },
+    fit: {
+      subject: { portrait: 3, everyday: 2, street: 1 },
+      light: { sun: 3, overcast: 1 },
+      look: { natural: 2, vivid: 2 }
+    }
   },
   {
-    id: "gold-200", name: "Gold 200", kind: "color",
-    desc: "Ciepły, nostalgiczny klimat; złota godzina, jesień i słoneczne ulice.",
-    tags: { subjects: ["portrait", "street", "travel", "nature"], light: ["golden", "hard"], weather: ["clear"], palette: ["warm", "vivid"], mood: ["nostalgic", "natural"] }
+    id: "gold-200", grkitId: "gold-200-premier-v1", name: "Gold 200", kind: "color",
+    desc: {
+      pl: "Ciepłe, złociste tony i żółtawe światła. Klasyczny letni, wakacyjny klimat Kodaka.",
+      en: "Warm, golden tones and yellowish highlights. The classic Kodak summer-holiday feel."
+    },
+    bestFor: {
+      pl: "złota godzina, słoneczne ulice, wakacje, jesień",
+      en: "golden hour, sunny streets, holidays, autumn"
+    },
+    fit: {
+      subject: { street: 2, everyday: 2, nature: 1 },
+      light: { golden: 3, sun: 2 },
+      look: { warm: 3, vivid: 1 }
+    }
   },
   {
-    id: "instax", name: "Instax", kind: "color",
-    desc: "Lekki, natychmiastowy charakter do bliskich kadrów i jasnych, swobodnych chwil.",
-    tags: { subjects: ["portrait", "street"], light: ["soft", "golden"], weather: ["clear", "cloudy"], palette: ["pastel", "warm"], mood: ["nostalgic"] }
+    id: "instax", grkitId: "instax-v1", name: "Instax", kind: "color",
+    desc: {
+      pl: "Wygląd zdjęcia natychmiastowego: podniesione czernie, niski kontrast, lekko chłodne światła.",
+      en: "The instant-print look: lifted blacks, low contrast and slightly cool highlights."
+    },
+    bestFor: {
+      pl: "spotkania, imprezy i bliskie kadry we wnętrzu, z fleszem",
+      en: "get-togethers, parties and close shots indoors, with flash"
+    },
+    fit: {
+      subject: { everyday: 3, portrait: 2 },
+      light: { indoor: 3, blue: 1, night: 1 },
+      look: { soft: 3, warm: 1 }
+    }
   },
   {
-    id: "kodachrome-64", name: "Kodachrome 64", kind: "color",
-    desc: "Klasyczny, wyrazisty wygląd do podróży, reportażu i mocnych kolorów.",
-    tags: { subjects: ["street", "travel", "portrait"], light: ["hard", "golden"], weather: ["clear"], palette: ["warm", "vivid"], mood: ["nostalgic", "dramatic"] }
+    id: "kodachrome-64", grkitId: "kodachrome-64-v1", name: "Kodachrome 64", kind: "color",
+    desc: {
+      pl: "Legenda reportażu: głębokie czerwienie, ciemne błękity i gęsty, wyrazisty kontrast w stylu retro.",
+      en: "A documentary legend: deep reds, dark blues and dense, punchy retro contrast."
+    },
+    bestFor: {
+      pl: "ulica i reportaż w ostrym słońcu, podróże w stylu vintage",
+      en: "street and documentary in hard sun, vintage-style travel"
+    },
+    fit: {
+      subject: { street: 3, everyday: 1, architecture: 1 },
+      light: { sun: 3, golden: 1 },
+      look: { warm: 2, vivid: 2, dramatic: 3 }
+    }
   },
   {
-    id: "portra-160-vc", name: "Portra 160 VC", kind: "color",
-    desc: "Żywszy portretowy kolor w dobrym świetle, z mocniejszym kontrastem.",
-    tags: { subjects: ["portrait", "travel"], light: ["hard", "golden"], weather: ["clear"], palette: ["vivid", "warm"], mood: ["natural"] }
+    id: "portra-160-vc", grkitId: "portra-160-vc-v1", name: "Portra 160 VC", kind: "color",
+    desc: {
+      pl: "Portra w wersji „vivid color”: żywsze barwy i więcej kontrastu, wciąż przyjazna dla skóry.",
+      en: "Portra's “vivid color” variant: livelier colours and more contrast while still kind to skin."
+    },
+    bestFor: {
+      pl: "kolorowy portret w plenerze, ludzie w złotym świetle",
+      en: "colourful outdoor portraits, people in golden light"
+    },
+    fit: {
+      subject: { portrait: 3, everyday: 1 },
+      light: { golden: 3, sun: 2 },
+      look: { vivid: 3, warm: 1 }
+    }
   },
   {
-    id: "portra-400", name: "Portra 400", kind: "color",
-    desc: "Uniwersalny wybór do portretu, ulicy i zmiennego światła; naturalny charakter.",
-    tags: { subjects: ["portrait", "street", "travel"], light: ["soft", "golden", "hard"], weather: ["cloudy", "clear", "rain"], palette: ["natural", "pastel"], mood: ["natural", "nostalgic"] }
+    id: "portra-400", grkitId: "portra-400-endura-v1", name: "Portra 400", kind: "color",
+    desc: {
+      pl: "Wzorzec portretowy: ciepła, gładka skóra, szeroka tolerancja i delikatne przejścia tonalne.",
+      en: "The portrait benchmark: warm, smooth skin, wide latitude and gentle tonal transitions."
+    },
+    bestFor: {
+      pl: "portret, śluby i ludzie w cieniu lub o zachodzie słońca",
+      en: "portraits, weddings and people in shade or at sunset"
+    },
+    fit: {
+      subject: { portrait: 3, everyday: 1 },
+      light: { golden: 3, overcast: 2 },
+      look: { natural: 2, warm: 2 }
+    }
   },
   {
-    id: "portra-800", name: "Portra 800 +2", kind: "color",
-    desc: "Cieplejszy, mocniejszy efekt do cienia, wnętrz i wieczornych kadrów.",
-    tags: { subjects: ["night", "portrait", "street"], light: ["blue", "artificial", "soft"], weather: ["rain", "fog"], palette: ["warm", "cinematic"], mood: ["cinematic", "nostalgic"] }
+    id: "portra-800", grkitId: "portra-800-push2-v1", name: "Portra 800 +2", kind: "color",
+    desc: {
+      pl: "Portra 800 wywołana z przeciągnięciem o 2 EV: cieplej, bardziej kontrastowo i gęściej w kolorze.",
+      en: "Portra 800 pushed two stops: warmer, more contrast and denser colour."
+    },
+    bestFor: {
+      pl: "zmierzch, koncerty, ludzie w ciepłym świetle lamp",
+      en: "dusk, concerts, people under warm lamplight"
+    },
+    fit: {
+      subject: { portrait: 2, everyday: 2, street: 1 },
+      light: { blue: 3, indoor: 2, night: 2 },
+      look: { warm: 3, cinematic: 1, dramatic: 1 }
+    }
   },
   {
-    id: "precisa-100", name: "Precisa 100", kind: "color",
-    desc: "Chłodniejszy slajdowy charakter do krajobrazu, podróży i jasnych plenerów.",
-    tags: { subjects: ["landscape", "travel", "architecture"], light: ["hard", "soft"], weather: ["clear", "cloudy"], palette: ["cool", "natural"], mood: ["natural"] }
+    id: "precisa-100", grkitId: "precisa-100-v1", name: "Precisa 100", kind: "color",
+    desc: {
+      pl: "Chłodny slajd z turkusowymi błękitami i wyraźnym kontrastem. Świeży, nowoczesny kolor miasta.",
+      en: "A cool slide film with turquoise blues and clear contrast. Fresh, modern city colour."
+    },
+    bestFor: {
+      pl: "miasto i architektura w jasny dzień, nowoczesne wnętrza",
+      en: "cities and architecture on bright days, modern interiors"
+    },
+    fit: {
+      subject: { architecture: 3, street: 2 },
+      light: { overcast: 3, sun: 1, indoor: 1 },
+      look: { cool: 3, vivid: 1 }
+    }
   },
   {
-    id: "pro-400h", name: "Pro 400H", kind: "color",
-    desc: "Pastelowe, łagodne barwy do portretów, zieleni i pochmurnych dni.",
-    tags: { subjects: ["portrait", "nature", "street"], light: ["soft", "golden"], weather: ["cloudy", "fog"], palette: ["pastel", "cool"], mood: ["natural", "nostalgic"] }
+    id: "pro-400h", grkitId: "pro-400h-crystal-v1", name: "Pro 400H", kind: "color",
+    desc: {
+      pl: "Pastelowy, „powietrzny” Fuji: miętowe zielenie, jasne światła, miękkość prześwietlonego negatywu.",
+      en: "Airy, pastel Fuji: minty greens, bright highlights and the softness of an overexposed negative."
+    },
+    bestFor: {
+      pl: "zieleń, ogrody, śluby w plenerze w pochmurny dzień",
+      en: "greenery, gardens, outdoor weddings on cloudy days"
+    },
+    fit: {
+      subject: { nature: 3, portrait: 2, everyday: 1 },
+      light: { overcast: 3, moody: 2, golden: 1 },
+      look: { soft: 3, cool: 1 }
+    }
   },
   {
-    id: "provia-100f", name: "Provia 100F", kind: "color",
-    desc: "Czysty, wyraźny kolor do krajobrazów i podróży, bez skrajnego nasycenia.",
-    tags: { subjects: ["landscape", "travel", "architecture"], light: ["hard", "soft"], weather: ["clear"], palette: ["natural", "vivid"], mood: ["natural"] }
+    id: "provia-100f", grkitId: "provia-100f-v1", name: "Provia 100F", kind: "color",
+    desc: {
+      pl: "Neutralny slajd referencyjny: wierne kolory, dobre zielenie, umiarkowane nasycenie.",
+      en: "The neutral reference slide film: faithful colour, good greens, moderate saturation."
+    },
+    bestFor: {
+      pl: "pejzaż i przyroda, kiedy kolor ma być prawdziwy",
+      en: "landscapes and nature when colour must look true"
+    },
+    fit: {
+      subject: { landscape: 3, nature: 3 },
+      light: { sun: 2, overcast: 2, golden: 1 },
+      look: { natural: 3, vivid: 1 }
+    }
   },
   {
-    id: "superia-400", name: "Superia 400", kind: "color",
-    desc: "Żywy, nieco chłodniejszy charakter do ulicy, zieleni i zmiennego światła.",
-    tags: { subjects: ["street", "nature", "travel"], light: ["soft", "hard"], weather: ["cloudy", "clear"], palette: ["cool", "vivid"], mood: ["natural"] }
+    id: "superia-400", grkitId: "xtra-400-crystal-v1", name: "Superia 400", kind: "color",
+    desc: {
+      pl: "Amatorski Fuji X-TRA: chłodny, z mocną zielenią i lekkim kontrastem. Dobrze znosi mieszane światło.",
+      en: "Consumer Fuji X-TRA: cool, strong greens and gentle contrast. Copes well with mixed light."
+    },
+    bestFor: {
+      pl: "ulica w szary lub deszczowy dzień, miasto pod wieczór",
+      en: "streets on grey or rainy days, the city towards evening"
+    },
+    fit: {
+      subject: { street: 3, everyday: 2, nature: 1 },
+      light: { moody: 3, overcast: 2, night: 1 },
+      look: { cool: 3, natural: 1 }
+    }
   },
   {
-    id: "ultramax-400", name: "UltraMax 400", kind: "color",
-    desc: "Ciepły i energiczny wybór do podróży, reportażu oraz codziennych scen.",
-    tags: { subjects: ["street", "travel", "portrait"], light: ["hard", "golden"], weather: ["clear", "cloudy"], palette: ["warm", "vivid"], mood: ["nostalgic", "natural"] }
+    id: "ultramax-400", grkitId: "ultramax-400-ultra-v1", name: "UltraMax 400", kind: "color",
+    desc: {
+      pl: "Ciepły, energiczny film amatorski Kodaka: nasycone, radosne kolory i solidny kontrast.",
+      en: "Kodak's warm, energetic consumer film: saturated, cheerful colour and solid contrast."
+    },
+    bestFor: {
+      pl: "rodzina, podróże i codzienność w słoneczny dzień",
+      en: "family, travel and everyday life on sunny days"
+    },
+    fit: {
+      subject: { everyday: 3, street: 1, portrait: 1 },
+      light: { sun: 3, indoor: 1 },
+      look: { warm: 2, vivid: 2 }
+    }
   },
   {
-    id: "velvia-100", name: "Velvia 100", kind: "color",
-    desc: "Mocno nasycone barwy do krajobrazów, roślin i kwiatów; mniej neutralna dla skóry.",
-    tags: { subjects: ["landscape", "nature"], light: ["hard", "golden"], weather: ["clear"], palette: ["vivid", "warm"], mood: ["dramatic"] }
+    id: "velvia-100", grkitId: "velvia-100-v1", name: "Velvia 100", kind: "color",
+    desc: {
+      pl: "Ekstremalne nasycenie i głębokie zielenie. Ożywia pochmurny las i zachód słońca, ale przerysowuje skórę.",
+      en: "Extreme saturation and deep greens. Brings an overcast forest or sunset to life, but overdoes skin."
+    },
+    bestFor: {
+      pl: "przyroda, las, kwiaty, jesień i spektakularne zachody",
+      en: "nature, forests, flowers, autumn and spectacular sunsets"
+    },
+    fit: {
+      subject: { nature: 3, landscape: 2 },
+      light: { golden: 3, overcast: 2, moody: 1 },
+      look: { vivid: 3, dramatic: 2 }
+    }
   },
   {
-    id: "vision3-250d", name: "Vision3 250D", kind: "color",
-    desc: "Stonowany, kinowy kolor do scen dziennych, miasta i podróży.",
-    tags: { subjects: ["street", "landscape", "travel"], light: ["hard", "soft", "golden"], weather: ["clear", "cloudy"], palette: ["natural", "cool"], mood: ["cinematic"] }
+    id: "vision3-250d", grkitId: "vision3-250d-2383-v1", name: "Vision3 250D", kind: "color",
+    desc: {
+      pl: "Dzienny film kinowy z kopią 2383: kontrast kinowej projekcji, lekki teal & orange, filmowy kolor.",
+      en: "Daylight cinema stock with a 2383 print: projection contrast, subtle teal & orange, movie colour."
+    },
+    bestFor: {
+      pl: "miasto i ludzie w dzień, kadry „jak z filmu”",
+      en: "city and people by day, frames that look like a movie still"
+    },
+    fit: {
+      subject: { street: 3, everyday: 2, landscape: 1, portrait: 1 },
+      light: { sun: 2, golden: 2, overcast: 2 },
+      look: { cinematic: 3, natural: 1 }
+    }
   },
   {
-    id: "vision3-500t", name: "Vision3 500T", kind: "color",
-    desc: "Kinowy profil do wnętrz, nocnych ulic i oświetlenia sztucznego.",
-    tags: { subjects: ["night", "street", "portrait"], light: ["blue", "artificial"], weather: ["rain", "fog"], palette: ["cool", "cinematic"], mood: ["cinematic", "dramatic"] }
+    id: "vision3-500t", grkitId: "vision3-500t-supra-v1", name: "Vision3 500T", kind: "color",
+    desc: {
+      pl: "Tungstenowy film kinowy: nocne miasto w turkusach i ciepłych światłach, bogate cienie.",
+      en: "Tungsten cinema stock: the night city in teals and warm lights, rich shadows."
+    },
+    bestFor: {
+      pl: "noc w mieście, neony, latarnie, niebieska godzina",
+      en: "the city at night, neon, streetlights, blue hour"
+    },
+    fit: {
+      subject: { street: 3, architecture: 2, portrait: 1 },
+      light: { night: 3, blue: 3 },
+      look: { cinematic: 3, cool: 1, dramatic: 1 }
+    }
   },
   {
-    id: "vista-200", name: "Vista 200", kind: "color",
-    desc: "Swobodny, pogodny kolor do codziennych portretów, ulicy i plenerów.",
-    tags: { subjects: ["street", "portrait", "travel"], light: ["hard", "golden"], weather: ["clear"], palette: ["warm", "vivid"], mood: ["natural", "nostalgic"] }
+    id: "vista-200", grkitId: "vista-200-v1", name: "Vista 200", kind: "color",
+    desc: {
+      pl: "Agfa Vista: mocne czerwienie, soczyste kolory i lekko retro charakter tanich filmów z lat 2000.",
+      en: "Agfa Vista: strong reds, juicy colour and the slightly retro feel of 2000s budget film."
+    },
+    bestFor: {
+      pl: "codzienność i ulica w szary dzień, gdy kolor ma „wyskoczyć”",
+      en: "everyday and street on grey days when colour should pop"
+    },
+    fit: {
+      subject: { everyday: 2, street: 2, nature: 1 },
+      light: { overcast: 2, moody: 2, sun: 1 },
+      look: { vivid: 3, warm: 1 }
+    }
+  },
+
+  // ── Czerń i biel ─────────────────────────────────────────────────────────
+  {
+    id: "delta-100", grkitId: "delta-100-v1", name: "Delta 100", kind: "bw",
+    desc: {
+      pl: "Nowoczesny, drobnoziarnisty cz-b: gładkie tony, kontrolowany kontrast, mnóstwo detalu.",
+      en: "Modern, fine-grained black and white: smooth tones, controlled contrast, lots of detail."
+    },
+    bestFor: {
+      pl: "architektura i detal w dobrym świetle, czysta geometria",
+      en: "architecture and detail in good light, clean geometry"
+    },
+    fit: {
+      subject: { architecture: 3, nature: 2, portrait: 1 },
+      light: { sun: 2, overcast: 2, indoor: 1 },
+      look: { clean: 3, natural: 2 }
+    }
   },
   {
-    id: "delta-100", name: "Delta 100", kind: "bw",
-    desc: "Czysta, uporządkowana czerń i biel do architektury, detali i dobrego światła.",
-    tags: { subjects: ["architecture", "landscape", "nature"], light: ["hard", "soft"], weather: ["clear", "cloudy"], palette: ["natural"], mood: ["natural"] }
+    id: "double-x-5222", grkitId: "double-x-5222-mono-v1", name: "Double-X 5222", kind: "bw",
+    desc: {
+      pl: "Kinowy cz-b Kodaka: głębokie czernie, połysk świateł i klimat klasycznego kina noir.",
+      en: "Kodak's cinema black and white: deep blacks, glowing highlights and classic film-noir mood."
+    },
+    bestFor: {
+      pl: "noc, deszcz, ulica w sztucznym świetle",
+      en: "night, rain, streets under artificial light"
+    },
+    fit: {
+      subject: { street: 3, portrait: 1, architecture: 1 },
+      light: { night: 3, blue: 2, moody: 2 },
+      look: { cinematic: 3, dramatic: 2 }
+    }
   },
   {
-    id: "double-x-5222", name: "Double-X 5222", kind: "bw",
-    desc: "Wyrazisty, kinowy monochrom do ulicy, nocy i dramatycznych scen.",
-    tags: { subjects: ["street", "night", "architecture"], light: ["hard", "blue", "artificial"], weather: ["rain", "fog"], palette: ["natural"], mood: ["cinematic", "dramatic"] }
+    id: "hp5-plus-400", grkitId: "hp5-plus-400-mono-v1", name: "HP5 Plus 400", kind: "bw",
+    desc: {
+      pl: "Uniwersalny, wybaczający cz-b reportażysty: średni kontrast i naturalne tony w każdym świetle.",
+      en: "The forgiving all-round reportage black and white: medium contrast, natural tones in any light."
+    },
+    bestFor: {
+      pl: "reportaż, ludzie i codzienność we wnętrzu lub w szary dzień",
+      en: "reportage, people and everyday life indoors or on grey days"
+    },
+    fit: {
+      subject: { everyday: 3, street: 2, portrait: 2 },
+      light: { indoor: 3, overcast: 2, moody: 1 },
+      look: { classic: 3, natural: 2 }
+    }
   },
   {
-    id: "hp5-plus-400", name: "HP5 Plus 400", kind: "bw",
-    desc: "Wszechstronna klasyczna czerń i biel do reportażu, portretu i ulicy.",
-    tags: { subjects: ["portrait", "street", "travel"], light: ["soft", "hard", "artificial"], weather: ["cloudy", "rain"], palette: ["natural"], mood: ["natural", "nostalgic"] }
+    id: "neopan-acros", grkitId: "neopan-acros-100-v1", name: "Neopan Acros", kind: "bw",
+    desc: {
+      pl: "Bardzo czysty Fuji o długiej skali tonalnej. Pięknie oddaje mgłę, wodę i subtelne szarości.",
+      en: "A very clean Fuji with a long tonal scale. Renders fog, water and subtle greys beautifully."
+    },
+    bestFor: {
+      pl: "krajobraz i przyroda w mgle lub pod chmurami, długie naświetlenia",
+      en: "landscapes and nature in fog or under clouds, long exposures"
+    },
+    fit: {
+      subject: { landscape: 3, nature: 3, architecture: 1 },
+      light: { moody: 3, overcast: 2, blue: 1 },
+      look: { clean: 3, soft: 1 }
+    }
   },
   {
-    id: "neopan-acros", name: "Neopan Acros", kind: "bw",
-    desc: "Precyzyjny, klarowny monochrom do krajobrazu, architektury i detali.",
-    tags: { subjects: ["landscape", "architecture", "nature"], light: ["hard", "soft"], weather: ["clear", "fog"], palette: ["natural"], mood: ["natural"] }
+    id: "tri-x-400-red", grkitId: "red-filter-mono-v1", name: "Tri-X 400 Red", kind: "bw",
+    desc: {
+      pl: "Tri-X z czerwonym filtrem: ciemnieje błękitne niebo, chmury świecą, a skóra się wygładza.",
+      en: "Tri-X with a red filter: blue skies go dark, clouds glow and skin smooths out."
+    },
+    bestFor: {
+      pl: "krajobraz i architektura pod błękitnym niebem z chmurami",
+      en: "landscapes and architecture under blue skies with clouds"
+    },
+    fit: {
+      subject: { landscape: 3, architecture: 2, portrait: 1 },
+      light: { sun: 3, golden: 2 },
+      look: { dramatic: 3 }
+    }
   },
   {
-    id: "tri-x-400-red", name: "Tri-X 400 Red", kind: "bw",
-    desc: "Dramatyczny efekt filtra czerwonego; mocno różnicuje niebo i barwne detale.",
-    tags: { subjects: ["landscape", "street", "portrait"], light: ["hard", "golden"], weather: ["clear"], palette: ["natural"], mood: ["dramatic"] }
+    id: "t-max-400", grkitId: "t-max-400-v1", name: "T-Max 400", kind: "bw",
+    desc: {
+      pl: "Ostry, nowoczesny cz-b o wysokiej czułości: czysty detal nawet przy słabym świetle.",
+      en: "Sharp, modern high-speed black and white: clean detail even in low light."
+    },
+    bestFor: {
+      pl: "miasto o zmierzchu, wnętrza, architektura przy słabym świetle",
+      en: "the city at dusk, interiors, architecture in low light"
+    },
+    fit: {
+      subject: { architecture: 2, street: 2, everyday: 1 },
+      light: { blue: 3, night: 2, indoor: 2 },
+      look: { clean: 2, classic: 1 }
+    }
   },
   {
-    id: "t-max-400", name: "T-Max 400", kind: "bw",
-    desc: "Klarowny monochrom z wyraźnym rysunkiem; dobry do detali i kontrastowych scen.",
-    tags: { subjects: ["architecture", "street", "portrait"], light: ["hard", "soft"], weather: ["clear", "cloudy"], palette: ["natural"], mood: ["natural"] }
+    id: "tri-x-400", grkitId: "trix-400-mono-v1", name: "Tri-X 400", kind: "bw",
+    desc: {
+      pl: "Klasyka fotografii ulicznej: wyrazisty kontrast, mocne czernie, surowy reportażowy charakter.",
+      en: "The street-photography classic: punchy contrast, strong blacks, raw documentary character."
+    },
+    bestFor: {
+      pl: "ulica i reportaż w ostrym słońcu, mocne cienie",
+      en: "street and documentary in hard sun, strong shadows"
+    },
+    fit: {
+      subject: { street: 3, portrait: 1, everyday: 1 },
+      light: { sun: 3, golden: 1 },
+      look: { classic: 3, dramatic: 2 }
+    }
   },
   {
-    id: "tri-x-400", name: "Tri-X 400", kind: "bw",
-    desc: "Klasyczna, zdecydowana czerń i biel do ulicy, reportażu i mocnego światła.",
-    tags: { subjects: ["street", "portrait", "travel"], light: ["hard", "artificial"], weather: ["clear", "rain"], palette: ["natural"], mood: ["dramatic", "nostalgic"] }
-  },
-  {
-    id: "xp2-super", name: "XP2 Super", kind: "bw",
-    desc: "Łagodniejsza, płynna tonalność do portretów i codziennego reportażu.",
-    tags: { subjects: ["portrait", "street", "travel"], light: ["soft", "golden"], weather: ["cloudy", "fog"], palette: ["natural"], mood: ["natural", "nostalgic"] }
+    id: "xp2-super", grkitId: "xp2-super-v1", name: "XP2 Super", kind: "bw",
+    desc: {
+      pl: "Chromogeniczny cz-b: bardzo miękkie przejścia, jasne cienie i delikatna, gładka skóra.",
+      en: "Chromogenic black and white: very soft transitions, open shadows and delicate, smooth skin."
+    },
+    bestFor: {
+      pl: "portret i ludzie w miękkim świetle, nastrojowe, delikatne kadry",
+      en: "portraits and people in soft light, gentle, moody frames"
+    },
+    fit: {
+      subject: { portrait: 3, everyday: 1 },
+      light: { overcast: 2, golden: 2, moody: 1 },
+      look: { soft: 3 }
+    }
   }
 ];
 
+// Pytania. Każde odpowiada na inną rzecz, więc odpowiedzi się nie dublują:
+//   kind    – medium (kolor / cz-b),
+//   subject – CO fotografujesz,
+//   light   – W JAKIM świetle (pogoda i pora dnia są tu połączone),
+//   look    – JAKI efekt chcesz uzyskać (opcje zależą od wyboru kolor / cz-b).
 const QUESTIONS = [
   {
-    key: "kind", title: "Kolor czy czerń i biel?", hint: "Najpierw wybierz kierunek — możesz też zostawić wszystkie profile w grze.",
-    grid: true, options: [
-      { value: "color", icon: "🌈", label: "Kolor", note: "Pełna paleta barw" },
-      { value: "bw", icon: "◐", label: "Czerń i biel", note: "Monochromatyczny klimat" },
-      { value: "any", icon: "✳", label: "Bez preferencji", note: "Zobacz oba warianty" }
+    key: "kind",
+    title: { pl: "Kolor czy czerń i biel?", en: "Colour or black and white?" },
+    hint: {
+      pl: "Zdecyduj o medium — dalsze pytania o efekt dopasują się do wyboru.",
+      en: "Pick the medium — the question about the look will adapt to it."
+    },
+    options: [
+      { value: "color", icon: "🌈", label: { pl: "Kolor", en: "Colour" }, note: { pl: "22 filmlooki kolorowe", en: "22 colour looks" } },
+      { value: "bw", icon: "◐", label: { pl: "Czerń i biel", en: "Black and white" }, note: { pl: "8 filmlooków cz-b", en: "8 monochrome looks" } },
+      { value: "any", icon: "✳", label: { pl: "Bez preferencji", en: "No preference" }, note: { pl: "Wszystkie 30", en: "All 30" } }
     ]
   },
   {
-    key: "subjects", title: "Co fotografujesz?", hint: "Wybierz temat, który najlepiej opisuje kadr.",
-    grid: true, options: [
-      { value: "portrait", icon: "🧑", label: "Portret" },
-      { value: "street", icon: "🚶", label: "Ulica / reportaż" },
-      { value: "landscape", icon: "⛰️", label: "Krajobraz" },
-      { value: "architecture", icon: "🏛️", label: "Architektura" },
-      { value: "nature", icon: "🌿", label: "Natura" },
-      { value: "night", icon: "🌃", label: "Noc / wnętrze" },
-      { value: "travel", icon: "🧳", label: "Podróż / codzienność" }
+    key: "subject",
+    title: { pl: "Co jest głównym tematem kadru?", en: "What is the main subject?" },
+    hint: {
+      pl: "Temat decyduje, czy priorytetem jest skóra, zieleń, niebo czy geometria.",
+      en: "The subject decides whether skin, greens, sky or geometry come first."
+    },
+    options: [
+      { value: "portrait", icon: "🧑", label: { pl: "Portret", en: "Portrait" }, note: { pl: "człowiek z bliska, liczy się skóra", en: "a person up close, skin matters" } },
+      { value: "street", icon: "🚶", label: { pl: "Ulica i reportaż", en: "Street & documentary" }, note: { pl: "ludzie w ruchu, chwila", en: "people in motion, the moment" } },
+      { value: "everyday", icon: "🧳", label: { pl: "Codzienność i podróże", en: "Everyday & travel" }, note: { pl: "rodzina, wakacje, spotkania", en: "family, holidays, get-togethers" } },
+      { value: "landscape", icon: "⛰️", label: { pl: "Krajobraz", en: "Landscape" }, note: { pl: "szeroki plan, niebo, horyzont", en: "wide view, sky, horizon" } },
+      { value: "nature", icon: "🌿", label: { pl: "Przyroda i detal", en: "Nature & detail" }, note: { pl: "rośliny, kwiaty, faktury", en: "plants, flowers, textures" } },
+      { value: "architecture", icon: "🏛️", label: { pl: "Architektura", en: "Architecture" }, note: { pl: "bryły, linie, geometria", en: "forms, lines, geometry" } }
     ]
   },
   {
-    key: "light", title: "Jakie jest światło?", hint: "Weź pod uwagę światło na fotografowanym obiekcie.",
-    grid: true, options: [
-      { value: "hard", icon: "☀️", label: "Ostre słońce" },
-      { value: "soft", icon: "☁️", label: "Miękkie / rozproszone" },
-      { value: "golden", icon: "🌅", label: "Złota godzina" },
-      { value: "blue", icon: "🌆", label: "Zmierzch / niebieska godzina" },
-      { value: "artificial", icon: "💡", label: "Sztuczne światło" }
+    key: "light",
+    title: { pl: "Jakie masz światło?", en: "What is the light like?" },
+    hint: {
+      pl: "Jedno pytanie łączy porę dnia, pogodę i charakter światła.",
+      en: "One question covering time of day, weather and quality of light."
+    },
+    options: [
+      { value: "sun", icon: "☀️", label: { pl: "Pełne słońce", en: "Full sun" }, note: { pl: "twarde światło, mocne cienie", en: "hard light, strong shadows" } },
+      { value: "golden", icon: "🌅", label: { pl: "Złota godzina", en: "Golden hour" }, note: { pl: "nisko, ciepło, pod światło", en: "low, warm, backlit" } },
+      { value: "overcast", icon: "☁️", label: { pl: "Pochmurno lub cień", en: "Overcast or shade" }, note: { pl: "miękkie, rozproszone", en: "soft, diffused" } },
+      { value: "moody", icon: "🌫️", label: { pl: "Mgła, deszcz, szaruga", en: "Fog, rain, gloom" }, note: { pl: "niski kontrast, mokro", en: "low contrast, wet" } },
+      { value: "blue", icon: "🌆", label: { pl: "Zmierzch", en: "Dusk" }, note: { pl: "niebieska godzina, mało światła", en: "blue hour, little light" } },
+      { value: "night", icon: "🌃", label: { pl: "Noc w mieście", en: "Night in the city" }, note: { pl: "latarnie, neony, witryny", en: "streetlights, neon, shop windows" } },
+      { value: "indoor", icon: "💡", label: { pl: "Wnętrze", en: "Indoors" }, note: { pl: "okno, lampy, flesz", en: "window, lamps, flash" }, hideIf: { subject: ["landscape"] } }
     ]
   },
   {
-    key: "weather", title: "Jaka jest pogoda?", hint: "Pomyśl też o atmosferze w kadrze — odpowiedź jest opcjonalnie intuicyjna.",
-    grid: true, options: [
-      { value: "clear", icon: "🌤️", label: "Pogodnie" },
-      { value: "cloudy", icon: "☁️", label: "Pochmurno" },
-      { value: "rain", icon: "🌧️", label: "Deszcz / mokre ulice" },
-      { value: "fog", icon: "🌫️", label: "Mgła / zamglenie" },
-      { value: "any", icon: "✳", label: "Nie wiem / bez znaczenia" }
-    ]
-  },
-  {
-    key: "palette", title: "Jaki klimat chcesz uzyskać?", hint: "Wybierz nastrój i kolor, które najbardziej pasują do pomysłu.",
-    grid: true, options: [
-      { value: "natural", icon: "🎞️", label: "Naturalny i spokojny" },
-      { value: "warm", icon: "🍂", label: "Ciepły i nostalgiczny" },
-      { value: "vivid", icon: "🎨", label: "Żywe, nasycone barwy" },
-      { value: "cool", icon: "🧊", label: "Chłodny i stonowany" },
-      { value: "pastel", icon: "🫧", label: "Pastelowy i miękki" },
-      { value: "cinematic", icon: "🎬", label: "Filmowy" },
-      { value: "dramatic", icon: "🌑", label: "Dramatyczny kontrast" }
+    key: "look",
+    title: { pl: "Jaki efekt chcesz uzyskać?", en: "What look are you after?" },
+    hint: {
+      pl: "Charakter obrazu — to tu wybierasz własny styl.",
+      en: "The character of the image — this is where your own style comes in."
+    },
+    options: [
+      { value: "natural", icon: "🎞️", kinds: ["color", "any"], label: { pl: "Naturalny", en: "Natural" }, note: { pl: "wierne kolory i skóra", en: "true colour and skin" } },
+      { value: "warm", icon: "🍂", kinds: ["color", "any"], label: { pl: "Ciepły, nostalgiczny", en: "Warm & nostalgic" }, note: { pl: "jak wakacyjne odbitki", en: "like holiday prints" } },
+      { value: "vivid", icon: "🎨", kinds: ["color", "any"], label: { pl: "Soczysty", en: "Vivid" }, note: { pl: "nasycone barwy", en: "saturated colour" } },
+      { value: "cool", icon: "🧊", kinds: ["color"], label: { pl: "Chłodny i świeży", en: "Cool & fresh" }, note: { pl: "błękity, zielenie", en: "blues and greens" } },
+      { value: "soft", icon: "🫧", kinds: ["color", "bw", "any"], label: { pl: "Miękki i jasny", en: "Soft & airy" }, note: { pl: "delikatny kontrast, pastele", en: "gentle contrast, pastels" } },
+      { value: "classic", icon: "📰", kinds: ["bw"], label: { pl: "Klasyczny reportaż", en: "Classic reportage" }, note: { pl: "średni kontrast, uniwersalny", en: "medium contrast, versatile" } },
+      { value: "clean", icon: "📐", kinds: ["bw"], label: { pl: "Czysty i precyzyjny", en: "Clean & precise" }, note: { pl: "pełna skala szarości, detal", en: "full grey scale, detail" } },
+      { value: "cinematic", icon: "🎬", kinds: ["color", "bw", "any"], label: { pl: "Kinowy", en: "Cinematic" }, note: { pl: "jak kadr z filmu", en: "like a movie still" } },
+      { value: "dramatic", icon: "🌑", kinds: ["bw", "any"], label: { pl: "Dramatyczny", en: "Dramatic" }, note: { pl: "mocny kontrast, ciemne niebo", en: "hard contrast, dark skies" } }
     ]
   }
 ];
+
+const WEIGHTS = { subject: 3, light: 3, look: 4 };
+
+// Opcje pytania widoczne przy danych odpowiedziach (np. efekty zależne od kolor / cz-b).
+function visibleOptions(question, answers) {
+  return question.options.filter((option) => {
+    if (option.kinds && !option.kinds.includes(answers.kind || "any")) return false;
+    if (option.hideIf) {
+      for (const [key, values] of Object.entries(option.hideIf)) {
+        if (values.includes(answers[key])) return false;
+      }
+    }
+    return true;
+  });
+}
+
+function eligibleFilms(answers) {
+  if (answers.kind === "color" || answers.kind === "bw") {
+    return FILMS.filter((film) => film.kind === answers.kind);
+  }
+  return FILMS;
+}
+
+function scoreFilm(film, answers) {
+  let score = 0;
+  for (const [key, weight] of Object.entries(WEIGHTS)) {
+    const answer = answers[key];
+    if (answer) score += weight * (film.fit[key][answer] || 0);
+  }
+  return score;
+}
+
+// Suma wszystkich dopasowań — mniejsza = film bardziej wyspecjalizowany.
+// Przy remisie wygrywa specjalista, żeby filmy uniwersalne nie dominowały wyników.
+function filmBreadth(film) {
+  return Object.values(film.fit)
+    .flatMap((axis) => Object.values(axis))
+    .reduce((sum, value) => sum + value, 0);
+}
+
+function rankFilms(answers) {
+  return eligibleFilms(answers)
+    .map((film, index) => ({ film, index, score: scoreFilm(film, answers), breadth: filmBreadth(film) }))
+    .sort((a, b) => b.score - a.score || a.breadth - b.breadth || a.index - b.index);
+}
