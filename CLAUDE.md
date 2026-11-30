@@ -59,9 +59,13 @@ Przy starcie (max raz/24h, cache w `localStorage`) lub przyciskiem: GitHub API
 porównanie z `grkitId` filmów. Nowości = link do https://grkit.app/install/#effects-label.
 
 ## Konwencje / przy zmianach
+- **Wersja aplikacji** (wymóg użytkownika): widoczna obok nazwy w nagłówku, `<span id="app-version">vX.Y</span>`
+  w `index.html`. Przy każdej modyfikacji aplikacji podbij ją: drobna zmiana/poprawka → +0.1
+  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a).
 - Ścieżki względne (`./…`) — wymagane dla GitHub Pages.
 - **Po zmianie plików podbij wersję**: `CACHE_NAME` w `sw.js` i `?v=N` przy `films.js` i `app.js`
-  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (obecnie v7).
+  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v8, skrypty `?v=7`).
+  To techniczny numer cache, niezależny od wersji aplikacji powyżej.
 - DOM budowany helperem `make(tag, className, text)` (textContent, bez innerHTML).
 - `console.error` po polsku; błędy `localStorage` łapane.
 - Brak testów jednostkowych, lintera i builda; Node nie jest zainstalowany (jest Python 3.14).

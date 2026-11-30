@@ -44,6 +44,7 @@
     .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 780; letter-spacing: -.5px; }
     .brand-mark { display: block; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; object-fit: cover; }
     .brand-copy { display: block; }
+    .app-version { margin-left: 2px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0; vertical-align: 2px; }
     .version { display: block; color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: .1em; }
     .update-check { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 7px; margin-top: 2px; font-size: 10px; font-weight: 550; letter-spacing: 0; }
     .update-button { padding: 0; border: 0; background: none; color: #878790; font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 2px; }
@@ -139,7 +140,7 @@
       <div class="brand">
         <img class="brand-mark" src="./icon.png" alt="">
         <span class="brand-copy">
-          <span>FilmPicker</span>
+          <span>FilmPicker <span class="app-version" id="app-version">v2.0</span></span>
           <span class="version">GRKIT · v1.6.4</span>
           <span class="update-check">
             <button class="update-button" id="check-updates" type="button">Sprawdź nowości</button>
