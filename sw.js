@@ -1,11 +1,11 @@
-const CACHE_NAME = "filmpicker-v9";
+const CACHE_NAME = "filmpicker-v10";
 const APP_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.png",
-  "./films.js?v=7",
-  "./app.js?v=8"
+  "./films.js?v=8",
+  "./app.js?v=9"
 ];
 
 self.addEventListener("install", (event) => {

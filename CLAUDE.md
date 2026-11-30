@@ -35,6 +35,13 @@ Pytania (`QUESTIONS`, etykiety `{pl,en}`, opcje z `icon`, `label`, `note`):
    any: natural, warm, vivid, soft, cinematic, dramatic. Filmy kolorowe mają też oceny `dramatic`
    (używane w trybie any), cz-b mają `natural` itd.
 
+`SCENES` (od v2.2, 14 szt.): `{ id, icon, title:{pl,en}, desc:{pl,en}, answers:{kind,subject,light,look} }` — gotowy zestaw
+odpowiedzi do `rankFilms` (silnik bez zmian); odpowiedzi muszą być prawidłowymi opcjami `QUESTIONS` (`kinds`, `hideIf`),
+waliduje to `tools/balance.html`. UI: przełącznik Ankieta/Sceny na starcie (`entryMode`), kliknięcie sceny → wyniki
+z bannerem sceny (`activeScene`), „Doprecyzuj w ankiecie” → ankieta od kroku 1 z zaznaczonymi odpowiedziami sceny.
+`scoreBreakdown(film, answers)` → `[{key,value,points}]` malejąco (bez zer); `app.js` `getWhy()` pokazuje je pod
+wynikiem jako „Dlaczego ten film?” (zastąpiło dawną linię „Pasuje do”).
+
 Ranking: `score = Σ WEIGHTS[oś] × fit[oś][odpowiedź]`, `WEIGHTS = {subject 3, light 3, look 4}`.
 Remis → mniejszy `filmBreadth` (suma wszystkich ocen, czyli bardziej wyspecjalizowany film) → kolejność w `FILMS`.
 `app.js` `pruneAnswers()` usuwa późniejsze odpowiedzi, które po zmianie wcześniejszej stały się niedostępne.
@@ -45,7 +52,8 @@ Podgląd „Aktualne typy” pokazuje tylko filmy z wynikiem > 0; wynik końcowy
 - Żaden film nie może trafiać do top 3 w prawie każdej rekomendacji (limit w teście: 2,2× „sprawiedliwego” udziału).
 - Pytania nie mogą się dublować (jedna oś = jedna informacja).
 - **Po każdej zmianie `fit`/`WEIGHTS`/opcji otwórz `http://localhost:8000/tools/balance.html`**
-  (wynik też w `window.balanceResults`). Stan 2026-11-30: brak problemów; kolor 246 ścieżek,
+  (wynik też w `window.balanceResults`; sekcja „Sceny”: walidacja + top 3 każdej sceny + ostrzeżenie, gdy film jest
+  w top 3 >50% scen). Stan 2026-11-30: brak problemów; kolor 246 ścieżek,
   top3 od 6,5% (Kodachrome, UltraMax) do 22% (Eterna 500T); cz-b 205 ścieżek, 31–45%.
 
 ## i18n
@@ -61,10 +69,10 @@ porównanie z `grkitId` filmów. Nowości = link do https://grkit.app/install/#e
 ## Konwencje / przy zmianach
 - **Wersja aplikacji** (wymóg użytkownika): widoczna obok nazwy w nagłówku, `<span id="app-version">vX.Y</span>`
   w `index.html`. Przy każdej modyfikacji aplikacji podbij ją: drobna zmiana/poprawka → +0.1
-  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a); 2.1 = automatyczne odświeżanie PWA.
+  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a); 2.1 = automatyczne odświeżanie PWA; 2.2 = tryb Sceny + „Dlaczego ten film?”.
 - Ścieżki względne (`./…`) — wymagane dla GitHub Pages.
 - **Po zmianie plików podbij wersję**: `CACHE_NAME` w `sw.js` i `?v=N` przy `films.js` i `app.js`
-  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v9, `films.js?v=7`, `app.js?v=8`).
+  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v10, `films.js?v=8`, `app.js?v=9`).
   To techniczny numer cache, niezależny od wersji aplikacji powyżej. Zmiana `CACHE_NAME` = zmiana
   bajtów `sw.js`, a to wyzwala aktualizację u użytkowników — bez niej zainstalowane PWA nie odświeżą się.
 - Aktualizacja PWA (od v2.1): SW pobiera pliki z `cache: "no-cache"` (omija ~10-min HTTP cache

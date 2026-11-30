@@ -605,6 +605,107 @@ function filmBreadth(film) {
     .reduce((sum, value) => sum + value, 0);
 }
 
+// Wkład każdej odpowiedzi w wynik filmu: [{ key, value, points }], malejąco, bez zer.
+// Suma `points` = scoreFilm(film, answers).
+function scoreBreakdown(film, answers) {
+  const parts = [];
+  for (const [key, weight] of Object.entries(WEIGHTS)) {
+    const value = answers[key];
+    const points = value ? weight * (film.fit[key][value] || 0) : 0;
+    if (points > 0) parts.push({ key, value, points });
+  }
+  return parts.sort((a, b) => b.points - a.points);
+}
+
+// Sceny: gotowe zestawy odpowiedzi dla rankFilms (silnik się nie zmienia).
+// Odpowiedzi muszą być poprawnymi opcjami QUESTIONS — pilnuje tego tools/balance.html.
+const SCENES = [
+  {
+    id: "forest-fog", icon: "🌲",
+    title: { pl: "Norweski las we mgle", en: "Norwegian forest in fog" },
+    desc: { pl: "Wilgotna zieleń, miękkie światło, cisza.", en: "Damp greens, soft light, silence." },
+    answers: { kind: "color", subject: "nature", light: "moody", look: "soft" }
+  },
+  {
+    id: "beach-sun", icon: "🏖️",
+    title: { pl: "Plaża na południu Europy w pełnym słońcu", en: "Southern European beach in full sun" },
+    desc: { pl: "Turkusowa woda, twarde światło, wakacyjne kolory.", en: "Turquoise water, hard light, holiday colours." },
+    answers: { kind: "color", subject: "everyday", light: "sun", look: "vivid" }
+  },
+  {
+    id: "neon-rain", icon: "🌧️",
+    title: { pl: "Neonowe miasto nocą po deszczu", en: "Neon city at night after rain" },
+    desc: { pl: "Mokry asfalt, odbicia neonów, kadr jak z filmu.", en: "Wet asphalt, neon reflections, a frame like a movie." },
+    answers: { kind: "color", subject: "street", light: "night", look: "cinematic" }
+  },
+  {
+    id: "window-portrait", icon: "🪟",
+    title: { pl: "Portret przy oknie", en: "Portrait by the window" },
+    desc: { pl: "Miękkie światło dnia i wierna skóra.", en: "Soft daylight and faithful skin." },
+    answers: { kind: "color", subject: "portrait", light: "indoor", look: "natural" }
+  },
+  {
+    id: "tokyo-blue", icon: "🗼",
+    title: { pl: "Tokio o niebieskiej godzinie", en: "Tokyo at blue hour" },
+    desc: { pl: "Granatowe niebo, zapalające się okna i latarnie.", en: "Deep blue sky, windows and streetlights coming on." },
+    answers: { kind: "color", subject: "architecture", light: "blue", look: "cinematic" }
+  },
+  {
+    id: "alps-golden", icon: "🏔️",
+    title: { pl: "Alpy o złotej godzinie", en: "The Alps at golden hour" },
+    desc: { pl: "Ciepłe światło na szczytach, głębia kadru.", en: "Warm light on the peaks, depth in the frame." },
+    answers: { kind: "color", subject: "landscape", light: "golden", look: "natural" }
+  },
+  {
+    id: "cafe-midday", icon: "☕",
+    title: { pl: "Kawiarnia w środku dnia", en: "A café at midday" },
+    desc: { pl: "Ciepłe wnętrze, ludzie przy stolikach, światło z witryny.", en: "A warm interior, people at tables, light from the window." },
+    answers: { kind: "color", subject: "everyday", light: "indoor", look: "warm" }
+  },
+  {
+    id: "concrete-grey", icon: "🏢",
+    title: { pl: "Betonowa architektura w szary dzień", en: "Concrete architecture on a grey day" },
+    desc: { pl: "Surowe bryły, równe światło, chłodna paleta.", en: "Raw forms, even light, a cool palette." },
+    answers: { kind: "color", subject: "architecture", light: "overcast", look: "cool" }
+  },
+  {
+    id: "autumn-park", icon: "🍂",
+    title: { pl: "Jesienny park w ciepłym świetle", en: "Autumn park in warm light" },
+    desc: { pl: "Liście w złocie i rudościach, nisko świecące słońce.", en: "Leaves in gold and rust, low sun." },
+    answers: { kind: "color", subject: "nature", light: "golden", look: "vivid" }
+  },
+  {
+    id: "garden-wedding", icon: "💐",
+    title: { pl: "Ślub w ogrodzie w pochmurny dzień", en: "Garden wedding on a cloudy day" },
+    desc: { pl: "Pastelowa zieleń, rozproszone światło, jasne suknie.", en: "Pastel greens, diffused light, bright dresses." },
+    answers: { kind: "color", subject: "portrait", light: "overcast", look: "soft" }
+  },
+  {
+    id: "bw-street-sun", icon: "📰",
+    title: { pl: "Uliczny reportaż w twardym słońcu, cz-b", en: "Street reportage in hard sun, B&W" },
+    desc: { pl: "Mocne cienie, kontrast, ludzie w ruchu.", en: "Strong shadows, contrast, people in motion." },
+    answers: { kind: "bw", subject: "street", light: "sun", look: "classic" }
+  },
+  {
+    id: "bw-fog-landscape", icon: "🌫️",
+    title: { pl: "Mglisty krajobraz, cz-b", en: "Misty landscape, B&W" },
+    desc: { pl: "Subtelne szarości, woda i wzgórza w oddali.", en: "Subtle greys, water and hills in the distance." },
+    answers: { kind: "bw", subject: "landscape", light: "moody", look: "clean" }
+  },
+  {
+    id: "bw-night-noir", icon: "🎬",
+    title: { pl: "Nocna ulica w stylu noir, cz-b", en: "Noir night street, B&W" },
+    desc: { pl: "Głębokie czernie, latarnie, deszczowy klimat.", en: "Deep blacks, streetlights, a rainy mood." },
+    answers: { kind: "bw", subject: "street", light: "night", look: "cinematic" }
+  },
+  {
+    id: "bw-soft-portrait", icon: "🧑‍🎨",
+    title: { pl: "Delikatny portret w cieniu, cz-b", en: "Gentle portrait in the shade, B&W" },
+    desc: { pl: "Miękkie przejścia tonalne i gładka skóra.", en: "Soft tonal transitions and smooth skin." },
+    answers: { kind: "bw", subject: "portrait", light: "overcast", look: "soft" }
+  }
+];
+
 function rankFilms(answers) {
   return eligibleFilms(answers)
     .map((film, index) => ({ film, index, score: scoreFilm(film, answers), breadth: filmBreadth(film) }))

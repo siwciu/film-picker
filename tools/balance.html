@@ -66,6 +66,51 @@
       out.insertAdjacentHTML("beforeend", html);
       results[kind] = { paths: all.length, problems, rows };
     }
+    // ── Sceny: poprawność odpowiedzi + top 3 + dominacja filmów ──
+    const SCENE_DOMINANCE = 0.5; // film w top 3 więcej niż połowy scen = ostrzeżenie
+    function sceneErrors(scene) {
+      const errors = [];
+      const a = scene.answers;
+      for (const q of QUESTIONS) {
+        if (!a[q.key]) { errors.push(`brak odpowiedzi „${q.key}”`); continue; }
+        if (!q.options.some((o) => o.value === a[q.key])) {
+          errors.push(`nieznana opcja ${q.key}=${a[q.key]}`);
+        } else if (!visibleOptions(q, a).some((o) => o.value === a[q.key])) {
+          errors.push(`niedostępna opcja ${q.key}=${a[q.key]} przy pozostałych odpowiedziach`);
+        }
+      }
+      if (!scene.id || !scene.icon || !scene.title?.pl || !scene.title?.en || !scene.desc?.pl || !scene.desc?.en) {
+        errors.push("brak id/icon/title/desc w PL lub EN");
+      }
+      return errors;
+    }
+    {
+      const sceneProblems = [];
+      const sceneRows = [];
+      const counts = new Map();
+      let html = `<h2>Sceny — ${SCENES.length}</h2><table><tr><th>Scena</th><th>Odpowiedzi</th><th>Top 3</th></tr>`;
+      for (const scene of SCENES) {
+        const errors = sceneErrors(scene);
+        errors.forEach((e) => sceneProblems.push(`scena ${scene.id}: ${e}`));
+        const top3 = errors.length ? [] : rankFilms(scene.answers).slice(0, 3).map(({ film }) => film.name);
+        top3.forEach((n) => counts.set(n, (counts.get(n) || 0) + 1));
+        sceneRows.push({ id: scene.id, kind: scene.answers.kind, top3 });
+        html += `<tr class="${errors.length ? "bad" : ""}"><td>${scene.title.pl}</td>
+          <td>${Object.values(scene.answers).join(" / ")}</td>
+          <td style="text-align:left">${errors.length ? errors.join("; ") : top3.join(", ")}</td></tr>`;
+      }
+      html += "</table>";
+      const share = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+      html += `<table><tr><th>Film w top 3 scen</th><th>scen</th><th>%</th></tr>`;
+      for (const [name, n] of share) {
+        const over = n / SCENES.length > SCENE_DOMINANCE;
+        if (over) sceneProblems.push(`${name}: w top 3 ${n} z ${SCENES.length} scen`);
+        html += `<tr class="${over ? "bad" : ""}"><td>${name}</td><td>${n}</td><td>${(100 * n / SCENES.length).toFixed(0)}%</td></tr>`;
+      }
+      html += "</table>";
+      out.insertAdjacentHTML("beforeend", html);
+      results.scenes = { count: SCENES.length, problems: sceneProblems, rows: sceneRows, share };
+    }
     window.balanceResults = results;
     const total = Object.values(results).flatMap((r) => r.problems);
     out.insertAdjacentHTML("afterbegin", total.length

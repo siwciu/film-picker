@@ -30,6 +30,8 @@ Katalog w `films.js` jest przypięty do GRKit v1.6.4 i zawiera 22 profile koloro
 
 Ankieta ma cztery niezależne pytania: kolor czy cz-b, temat kadru, światło (pora dnia i pogoda w jednym pytaniu) oraz oczekiwany efekt (opcje zależą od wyboru kolor / cz-b). Każdy film ma w `films.js` ocenę dopasowania 0–3 dla każdej odpowiedzi; ranking to ich ważona suma, a przy remisie wygrywa film bardziej wyspecjalizowany. Wynik zawsze zawiera trzy propozycje.
 
+Obok ankiety jest tryb **Sceny**: 14 opisanych słownie klimatów (np. „Norweski las we mgle”) — kliknięcie sceny od razu daje trzy filmlooki, a „Doprecyzuj w ankiecie” przenosi jej odpowiedzi do ankiety. Pod każdym wynikiem „Dlaczego ten film?” pokazuje, które odpowiedzi dały punkty.
+
 Zbalansowanie drzewa (czy każdy film da się wylosować i czy żaden nie dominuje) sprawdza `tools/balance.html` — otwórz go przez lokalny serwer po każdej zmianie ocen.
 
 Filmlooki są dopasowaniami symulacji LUT, nie dokładnymi odpowiednikami filmów. Efekty GRKit nie dodają ziarna ani halacji. [Oficjalne informacje GRKit](https://github.com/ahonn/grkit/blob/v1.6.4/effects/NOTICE.md).
@@ -68,6 +70,8 @@ All asset paths are relative, so the app also works from a GitHub Pages reposito
 The catalog in `films.js` is based on GRKit v1.6.4 and contains 22 color profiles and 8 black-and-white profiles, each with a description and what it is best for.
 
 The questionnaire asks four independent questions: color or black and white, subject, light (time of day and weather combined), and the desired look (options depend on the color / B&W choice). Every film has a 0–3 fit score for each answer in `films.js`; the ranking is their weighted sum, and ties go to the more specialized film. The result always contains three suggestions.
+
+Besides the questionnaire there is a **Scenes** mode: 14 verbally described moods (e.g. “Norwegian forest in fog”) — tapping a scene gives three film looks at once, and “Refine in the questions” carries its answers over to the questionnaire. Under each result, “Why this film?” shows which answers earned the points.
 
 `tools/balance.html` checks the decision tree's balance (every film reachable, none dominating) — open it via the local server after changing the scores.
 

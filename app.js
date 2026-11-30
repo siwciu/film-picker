@@ -33,8 +33,11 @@
       bestMatch: "Najlepsze dopasowanie", alternative: (index) => `Alternatywa ${index}`,
       blackAndWhite: "Czarno-biały", color: "Kolorowy",
       bestFor: "Najlepszy do: ",
-      matches: (items) => `Pasuje do: ${items}`,
-      editAnswers: "Zmień odpowiedzi", recommendAgain: "Dobierz ponownie",
+      why: "Dlaczego ten film? ",
+      modeLabel: "Tryb wyboru", modeSurvey: "Ankieta", modeScenes: "Sceny",
+      scenesLead: "Wybierz scenę, która jest najbliżej Twojego kadru — od razu dostaniesz trzy filmlooki.",
+      scenesTitle: "Jaka to scena?",
+      sceneLabel: "Scena", refine: "Doprecyzuj w ankiecie", backToScenes: "Wróć do scen",      editAnswers: "Zmień odpowiedzi", recommendAgain: "Dobierz ponownie",
       resultNote: "FilmPicker podpowiada kierunek artystyczny. To nie jest pomiar światła ani gwarancja identycznego odwzorowania filmu.",
       effectsGuide: "Przewodnik po efektach", allLooks: "Wszystkie filmlooki",
       catalogIntro: `${FILMS.length} wbudowanych efektów GRKit v1.6.4 z opisem, do czego najlepiej się nadają.`,
@@ -65,8 +68,11 @@
       bestMatch: "Best match", alternative: (index) => `Alternative ${index}`,
       blackAndWhite: "Black and white", color: "Colour",
       bestFor: "Best for: ",
-      matches: (items) => `Matches: ${items}`,
-      editAnswers: "Change answers", recommendAgain: "Recommend again",
+      why: "Why this film? ",
+      modeLabel: "Choice mode", modeSurvey: "Questions", modeScenes: "Scenes",
+      scenesLead: "Pick the scene closest to your shot — you get three film looks right away.",
+      scenesTitle: "What is the scene?",
+      sceneLabel: "Scene", refine: "Refine in the questions", backToScenes: "Back to scenes",      editAnswers: "Change answers", recommendAgain: "Recommend again",
       resultNote: "FilmPicker suggests an artistic direction. It does not measure light or guarantee an exact film reproduction.",
       effectsGuide: "Film look guide", allLooks: "All film looks",
       catalogIntro: `${FILMS.length} built-in GRKit v1.6.4 effects and what each one does best.`,
@@ -93,6 +99,8 @@
 
   const answers = {};
   let currentStep = 0;
+  let entryMode = "survey"; // "survey" | "scenes" — wybór wejścia na starcie
+  let activeScene = null;   // scena, z której pochodzą bieżące odpowiedzi
   let catalogOpen = false;
   let language = "pl";
   let updateState = { status: "idle", newIds: [] };
@@ -264,12 +272,59 @@
     renderUpdateStatus();
   }
 
-  // Odpowiedzi, które dany film spełnia szczególnie dobrze (dopasowanie ≥ 2 z 3).
-  function getMatches(film) {
-    return QUESTIONS
-      .filter((question) => question.key !== "kind" && answers[question.key])
-      .filter((question) => (film.fit[question.key][answers[question.key]] || 0) >= 2)
-      .map((question) => loc(chosenOption(question, answers[question.key]).label));
+  // „Dlaczego ten film?”: odpowiedzi, które dały punkty, np. „Kinowy +12 · Krajobraz +6”.
+  function getWhy(film) {
+    return scoreBreakdown(film, answers).map(({ key, value, points }) => {
+      const question = QUESTIONS.find((item) => item.key === key);
+      return `${loc(chosenOption(question, value).label)} +${points}`;
+    });
+  }
+
+  // Przełącznik Ankieta / Sceny — tylko na starcie, zanim pojawią się odpowiedzi.
+  function makeModeSwitch() {
+    const wrap = make("div", "mode-switch");
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", t("modeLabel"));
+    [["survey", "modeSurvey"], ["scenes", "modeScenes"]].forEach(([mode, key]) => {
+      const button = make("button", mode === entryMode ? "mode-button active" : "mode-button", t(key));
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(mode === entryMode));
+      button.addEventListener("click", () => {
+        entryMode = mode;
+        render();
+      });
+      wrap.append(button);
+    });
+    return wrap;
+  }
+
+  function renderScenes() {
+    progressWrap.hidden = true;
+    const section = document.createElement("section");
+    section.append(make("p", "eyebrow", t("findLook")));
+    section.append(make("h1", "", t("fitLook")));
+    section.append(make("p", "lead", t("scenesLead")));
+    section.append(makeModeSwitch());
+    section.append(make("h2", "question-title", t("scenesTitle")));
+
+    const grid = make("div", "scene-grid");
+    SCENES.forEach((scene) => {
+      const button = make("button", "scene-card");
+      button.type = "button";
+      button.append(make("span", "scene-icon", scene.icon));
+      button.append(make("span", "scene-title", loc(scene.title)));
+      button.append(make("span", "scene-desc", loc(scene.desc)));
+      button.addEventListener("click", () => {
+        activeScene = scene;
+        Object.assign(answers, scene.answers);
+        currentStep = QUESTIONS.length;
+        render();
+        window.scrollTo(0, 0);
+      });
+      grid.append(button);
+    });
+    section.append(grid);
+    wizardContent.replaceChildren(section);
   }
 
   function renderProgress() {
@@ -312,6 +367,7 @@
     section.append(make("p", "eyebrow", t("findLook")));
     section.append(make("h1", "", t("fitLook")));
     section.append(make("p", "lead", t("wizardLead")));
+    if (currentStep === 0 && Object.keys(answers).length === 0) section.append(makeModeSwitch());
     section.append(make("h2", "question-title", loc(question.title)));
     section.append(make("p", "question-hint", loc(question.hint)));
 
@@ -332,6 +388,7 @@
       button.append(optionElement);
       button.addEventListener("click", () => {
         answers[question.key] = option.value;
+        activeScene = null;
         pruneAnswers();
         currentStep += 1;
         render();
@@ -370,6 +427,15 @@
     const section = document.createElement("section");
     section.append(make("p", "eyebrow", t("ready")));
     section.append(make("h1", "", t("threeLooks")));
+    if (activeScene) {
+      const banner = make("div", "scene-banner");
+      banner.append(make("span", "scene-icon", activeScene.icon));
+      const copyBox = document.createElement("span");
+      copyBox.append(make("span", "scene-banner-label", t("sceneLabel")));
+      copyBox.append(make("span", "scene-banner-title", loc(activeScene.title)));
+      banner.append(copyBox);
+      section.append(banner);
+    }
     const summary = QUESTIONS
       .map((question) => {
         const option = chosenOption(question, answers[question.key]);
@@ -392,20 +458,32 @@
       card.append(top);
       card.append(make("p", "film-desc", loc(film.desc)));
       card.append(makeBestFor(film));
-      const matches = getMatches(film);
-      if (matches.length) card.append(make("p", "match-reason", t("matches", matches.join(" · "))));
+      const why = getWhy(film);
+      if (why.length) {
+        const line = make("p", "match-reason");
+        line.append(make("strong", "", t("why")), document.createTextNode(why.join(" · ")));
+        card.append(line);
+      }
       results.append(card);
     });
     section.append(results);
 
     const nav = make("div", "nav-row");
-    const edit = make("button", "action secondary", t("editAnswers"));
+    const edit = make("button", "action secondary", activeScene ? t("refine") : t("editAnswers"));
     edit.type = "button";
     edit.addEventListener("click", () => {
-      currentStep = QUESTIONS.length - 1;
+      if (activeScene) {
+        // Odpowiedzi sceny zostają zaznaczone; ankieta zaczyna od początku.
+        activeScene = null;
+        entryMode = "survey";
+        currentStep = 0;
+      } else {
+        currentStep = QUESTIONS.length - 1;
+      }
       render();
+      window.scrollTo(0, 0);
     });
-    const reset = make("button", "action primary", t("recommendAgain"));
+    const reset = make("button", "action primary", activeScene ? t("backToScenes") : t("recommendAgain"));
     reset.type = "button";
     reset.addEventListener("click", restart);
     nav.append(edit, reset);
@@ -443,12 +521,14 @@
     if (catalogOpen) return;
     wizardView.hidden = false;
     catalogView.hidden = true;
-    if (currentStep < QUESTIONS.length) renderQuestion();
-    else renderResults();
+    if (currentStep >= QUESTIONS.length) renderResults();
+    else if (entryMode === "scenes" && currentStep === 0 && Object.keys(answers).length === 0) renderScenes();
+    else renderQuestion();
   }
 
   function restart() {
     for (const key of Object.keys(answers)) delete answers[key];
+    activeScene = null;
     currentStep = 0;
     render();
   }
