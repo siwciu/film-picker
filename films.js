@@ -5,12 +5,15 @@
 //   light   – sytuacja świetlna (pora dnia + pogoda + charakter światła w jednym pytaniu),
 //   look    – efekt, jaki fotograf chce uzyskać.
 // Brak klucza = 0. Pytanie „kind” (kolor / cz-b) tylko filtruje pulę.
+// `tones` = 5 próbek (cień, zieleń, skóra, niebo, światło) przepuszczonych przez tablicę podglądu
+// GRKit v1.7.3 (GR III 2.21) — liczone skryptem tools/tones.py, nie wpisywać ręcznie.
 // Balans drzewa sprawdza tools/balance.html — uruchom go po każdej zmianie macierzy.
 
 const FILMS = [
   // ── Kolor ────────────────────────────────────────────────────────────────
   {
     id: "aerocolor-iv", grkitId: "aerocolor-iv-v1", name: "Aerocolor IV", kind: "color",
+    tones: ["#2a1e1b", "#4c4b2e", "#bca89d", "#6888a4", "#d0d7d9"],
     desc: {
       pl: "Film lotniczy: chłodne, głębokie błękity i wysoki kontrast. Niebo i szkło wychodzą bardzo graficznie.",
       en: "Aerial film: cool, deep blues and high contrast. Skies and glass look strikingly graphic."
@@ -27,6 +30,7 @@ const FILMS = [
   },
   {
     id: "astia-100f", grkitId: "astia-100f-v1", name: "Astia 100F", kind: "color",
+    tones: ["#2c2c2b", "#636c49", "#bc9184", "#527388", "#c2bebd"],
     desc: {
       pl: "Slajd o łagodnym kontraście i bardzo wiernej skórze. Spokojny, elegancki kolor bez przesady.",
       en: "A low-contrast slide film with very faithful skin. Calm, elegant colour without exaggeration."
@@ -43,6 +47,7 @@ const FILMS = [
   },
   {
     id: "ektachrome-e100", grkitId: "ektachrome-e100-v1", name: "Ektachrome E100", kind: "color",
+    tones: ["#282624", "#5a6332", "#b79c83", "#607a95", "#c6c4c2"],
     desc: {
       pl: "Czysty, neutralnie-chłodny slajd. Przejrzyste światło, czyste biele i wierne błękity wody i nieba.",
       en: "A clean, neutral-to-cool slide film. Clear light, clean whites and faithful blues of water and sky."
@@ -59,6 +64,7 @@ const FILMS = [
   },
   {
     id: "ektar-100", grkitId: "ektar-100-edge-v1", name: "Ektar 100", kind: "color",
+    tones: ["#201f22", "#485623", "#c59774", "#4684b1", "#c9cbcc"],
     desc: {
       pl: "Najbardziej nasycony negatyw: soczyste czerwienie i błękity, wyraźny kontrast. Mało łaskawy dla skóry.",
       en: "The most saturated negative: juicy reds and blues, crisp contrast. Not flattering for skin."
@@ -75,6 +81,7 @@ const FILMS = [
   },
   {
     id: "eterna-500t", grkitId: "eterna-500t-3523xd-v1", name: "Eterna 500T", kind: "color",
+    tones: ["#2f200f", "#504819", "#b29b7e", "#687b96", "#bcc7bb"],
     desc: {
       pl: "Kinowy film tungstenowy Fuji: przygaszone barwy, chłodne cienie, miękki kontrast. Nastrój zamiast efektu.",
       en: "Fuji's tungsten cinema stock: muted colours, cool shadows, gentle contrast. Mood over punch."
@@ -91,6 +98,7 @@ const FILMS = [
   },
   {
     id: "fujicolor-c200", grkitId: "c200-premier-v1", name: "Fujicolor C200", kind: "color",
+    tones: ["#121616", "#445920", "#d4a16f", "#407dbd", "#d2d3d9"],
     desc: {
       pl: "Prosty film amatorski: lekko chłodny, z zielonkawymi cieniami. Szczery, „pamiątkowy” kolor.",
       en: "A simple consumer film: slightly cool with greenish shadows. Honest, snapshot-style colour."
@@ -107,6 +115,7 @@ const FILMS = [
   },
   {
     id: "fuji-160c", grkitId: "fuji-160c-v1", name: "Fuji 160C", kind: "color",
+    tones: ["#2c2a24", "#527531", "#c6a690", "#7787a8", "#cdcccc"],
     desc: {
       pl: "Profesjonalny negatyw z mocniejszym kontrastem i nasyceniem niż typowe filmy portretowe, ale nadal z czystą skórą.",
       en: "A professional negative with more contrast and saturation than typical portrait films, yet still clean skin."
@@ -123,6 +132,7 @@ const FILMS = [
   },
   {
     id: "gold-200", grkitId: "gold-200-premier-v1", name: "Gold 200", kind: "color",
+    tones: ["#131a1a", "#3a5522", "#cc9b7a", "#4d83b3", "#ced1d5"],
     desc: {
       pl: "Ciepłe, złociste tony i żółtawe światła. Klasyczny letni, wakacyjny klimat Kodaka.",
       en: "Warm, golden tones and yellowish highlights. The classic Kodak summer-holiday feel."
@@ -139,6 +149,7 @@ const FILMS = [
   },
   {
     id: "instax", grkitId: "instax-v1", name: "Instax", kind: "color",
+    tones: ["#22151e", "#46452e", "#b9a18c", "#647394", "#c7c7c7"],
     desc: {
       pl: "Wygląd zdjęcia natychmiastowego: podniesione czernie, niski kontrast, lekko chłodne światła.",
       en: "The instant-print look: lifted blacks, low contrast and slightly cool highlights."
@@ -155,6 +166,7 @@ const FILMS = [
   },
   {
     id: "kodachrome-64", grkitId: "kodachrome-64-v1", name: "Kodachrome 64", kind: "color",
+    tones: ["#2c2925", "#5a6939", "#b29383", "#637d8f", "#bfbdb7"],
     desc: {
       pl: "Legenda reportażu: głębokie czerwienie, ciemne błękity i gęsty, wyrazisty kontrast w stylu retro.",
       en: "A documentary legend: deep reds, dark blues and dense, punchy retro contrast."
@@ -171,6 +183,7 @@ const FILMS = [
   },
   {
     id: "portra-160-vc", grkitId: "portra-160-vc-v1", name: "Portra 160 VC", kind: "color",
+    tones: ["#172326", "#467044", "#caa48e", "#7191ac", "#d3cccd"],
     desc: {
       pl: "Portra w wersji „vivid color”: żywsze barwy i więcej kontrastu, wciąż przyjazna dla skóry.",
       en: "Portra's “vivid color” variant: livelier colours and more contrast while still kind to skin."
@@ -187,6 +200,7 @@ const FILMS = [
   },
   {
     id: "portra-400", grkitId: "portra-400-endura-v1", name: "Portra 400", kind: "color",
+    tones: ["#232726", "#565b27", "#b8917a", "#5180a6", "#c4c5c6"],
     desc: {
       pl: "Wzorzec portretowy: ciepła, gładka skóra, szeroka tolerancja i delikatne przejścia tonalne.",
       en: "The portrait benchmark: warm, smooth skin, wide latitude and gentle tonal transitions."
@@ -203,6 +217,7 @@ const FILMS = [
   },
   {
     id: "portra-800", grkitId: "portra-800-push2-v1", name: "Portra 800 +2", kind: "color",
+    tones: ["#181c1e", "#405d20", "#ca9367", "#3e7fb2", "#cbccce"],
     desc: {
       pl: "Portra 800 wywołana z przeciągnięciem o 2 EV: cieplej, bardziej kontrastowo i gęściej w kolorze.",
       en: "Portra 800 pushed two stops: warmer, more contrast and denser colour."
@@ -219,6 +234,7 @@ const FILMS = [
   },
   {
     id: "precisa-100", grkitId: "precisa-100-v1", name: "Precisa 100", kind: "color",
+    tones: ["#242223", "#4f643d", "#bb987d", "#466c8b", "#c8c7c8"],
     desc: {
       pl: "Chłodny slajd z turkusowymi błękitami i wyraźnym kontrastem. Świeży, nowoczesny kolor miasta.",
       en: "A cool slide film with turquoise blues and clear contrast. Fresh, modern city colour."
@@ -235,6 +251,7 @@ const FILMS = [
   },
   {
     id: "pro-400h", grkitId: "pro-400h-crystal-v1", name: "Pro 400H", kind: "color",
+    tones: ["#182220", "#4f6228", "#bc957d", "#547b9e", "#cac6c0"],
     desc: {
       pl: "Pastelowy, „powietrzny” Fuji: miętowe zielenie, jasne światła, miękkość prześwietlonego negatywu.",
       en: "Airy, pastel Fuji: minty greens, bright highlights and the softness of an overexposed negative."
@@ -251,6 +268,7 @@ const FILMS = [
   },
   {
     id: "provia-100f", grkitId: "provia-100f-v1", name: "Provia 100F", kind: "color",
+    tones: ["#272628", "#50633c", "#c1a28b", "#5e7896", "#cccccb"],
     desc: {
       pl: "Neutralny slajd referencyjny: wierne kolory, dobre zielenie, umiarkowane nasycenie.",
       en: "The neutral reference slide film: faithful colour, good greens, moderate saturation."
@@ -267,6 +285,7 @@ const FILMS = [
   },
   {
     id: "superia-400", grkitId: "xtra-400-crystal-v1", name: "Superia 400", kind: "color",
+    tones: ["#111c1c", "#4b6927", "#cb9d77", "#4977aa", "#d1ccca"],
     desc: {
       pl: "Amatorski Fuji X-TRA: chłodny, z mocną zielenią i lekkim kontrastem. Dobrze znosi mieszane światło.",
       en: "Consumer Fuji X-TRA: cool, strong greens and gentle contrast. Copes well with mixed light."
@@ -283,6 +302,7 @@ const FILMS = [
   },
   {
     id: "ultramax-400", grkitId: "ultramax-400-ultra-v1", name: "UltraMax 400", kind: "color",
+    tones: ["#1a161c", "#534f22", "#b69078", "#4988ae", "#c0c2c9"],
     desc: {
       pl: "Ciepły, energiczny film amatorski Kodaka: nasycone, radosne kolory i solidny kontrast.",
       en: "Kodak's warm, energetic consumer film: saturated, cheerful colour and solid contrast."
@@ -299,6 +319,7 @@ const FILMS = [
   },
   {
     id: "velvia-100", grkitId: "velvia-100-v1", name: "Velvia 100", kind: "color",
+    tones: ["#1d1c1d", "#51652d", "#c2a387", "#5e7aa3", "#ccccca"],
     desc: {
       pl: "Ekstremalne nasycenie i głębokie zielenie. Ożywia pochmurny las i zachód słońca, ale przerysowuje skórę.",
       en: "Extreme saturation and deep greens. Brings an overcast forest or sunset to life, but overdoes skin."
@@ -315,6 +336,7 @@ const FILMS = [
   },
   {
     id: "vision3-250d", grkitId: "vision3-250d-2383-v1", name: "Vision3 250D", kind: "color",
+    tones: ["#192120", "#4b5a24", "#b6917a", "#557a97", "#c3beb5"],
     desc: {
       pl: "Dzienny film kinowy z kopią 2383: kontrast kinowej projekcji, lekki teal & orange, filmowy kolor.",
       en: "Daylight cinema stock with a 2383 print: projection contrast, subtle teal & orange, movie colour."
@@ -331,6 +353,7 @@ const FILMS = [
   },
   {
     id: "vision3-500t", grkitId: "vision3-500t-supra-v1", name: "Vision3 500T", kind: "color",
+    tones: ["#191e1d", "#525623", "#b5947a", "#5d7ea2", "#c9cbc0"],
     desc: {
       pl: "Tungstenowy film kinowy: nocne miasto w turkusach i ciepłych światłach, bogate cienie.",
       en: "Tungsten cinema stock: the night city in teals and warm lights, rich shadows."
@@ -347,6 +370,7 @@ const FILMS = [
   },
   {
     id: "vista-200", grkitId: "vista-200-v1", name: "Vista 200", kind: "color",
+    tones: ["#1a1918", "#4f6e35", "#c29986", "#3c729d", "#c9c7c8"],
     desc: {
       pl: "Agfa Vista: mocne czerwienie, soczyste kolory i lekko retro charakter tanich filmów z lat 2000.",
       en: "Agfa Vista: strong reds, juicy colour and the slightly retro feel of 2000s budget film."
@@ -364,6 +388,7 @@ const FILMS = [
   // Filmlooki dodane w GRKit v1.7.3 (spektrafilm).
   {
     id: "portra-160", grkitId: "portra-160-endura-v1", name: "Portra 160", kind: "color",
+    tones: ["#23282a", "#575b2b", "#b7937c", "#5281a7", "#c2c6c8"],
     desc: {
       pl: "Najspokojniejsza Portra: drobne ziarno, jasne cienie i pastelowa, gładka skóra nawet w ostrym świetle.",
       en: "The calmest Portra: fine grain, open shadows and pastel, smooth skin even in bright light."
@@ -380,6 +405,7 @@ const FILMS = [
   },
   {
     id: "portra-800-box", grkitId: "portra-800-endura-v1", name: "Portra 800", kind: "color",
+    tones: ["#252828", "#4e5c2f", "#b8927b", "#567fa2", "#c2c3c3"],
     desc: {
       pl: "Portra 800 wywołana normalnie: najmiększa i najmniej nasycona z rodziny, naturalna skóra przy słabym świetle.",
       en: "Portra 800 at box speed: the softest and least saturated of the family, natural skin in low light."
@@ -396,6 +422,7 @@ const FILMS = [
   },
   {
     id: "portra-800-push1", grkitId: "portra-800-push1-v1", name: "Portra 800 +1", kind: "color",
+    tones: ["#1c2020", "#455b21", "#c29372", "#487eac", "#c8c9ca"],
     desc: {
       pl: "Portra 800 przeciągnięta o 1 EV: więcej kontrastu i soczystszy kolor niż normalnie, łagodniej niż +2.",
       en: "Portra 800 pushed one stop: more contrast and juicier colour than box speed, gentler than +2."
@@ -412,6 +439,7 @@ const FILMS = [
   },
   {
     id: "vision3-50d", grkitId: "vision3-50d-2383-v1", name: "Vision3 50D", kind: "color",
+    tones: ["#182322", "#4b5b28", "#b8937b", "#577a9a", "#c6c1b8"],
     desc: {
       pl: "Najdrobniejszy dzienny film kinowy Kodaka z kopią 2383: głębokie czernie, czysty kolor, kadr jak z kina drogi.",
       en: "Kodak's finest-grained daylight cinema stock on a 2383 print: deep blacks, clean colour, a road-movie frame."
@@ -428,6 +456,7 @@ const FILMS = [
   },
   {
     id: "vision3-200t", grkitId: "vision3-200t-2393-v1", name: "Vision3 200T", kind: "color",
+    tones: ["#161f1b", "#535415", "#ad8d73", "#597699", "#c1bfb8"],
     desc: {
       pl: "Tungstenowy film kinowy z kopią Premier 2393: miększy niż 500T, ciepłe lampy i spokojne, filmowe cienie.",
       en: "Tungsten cinema stock on a Premier 2393 print: softer than 500T, warm lamps and calm, filmic shadows."
@@ -444,6 +473,7 @@ const FILMS = [
   },
   {
     id: "verita-200d", grkitId: "verita-200d-2383-v1", name: "Verita 200D", kind: "color",
+    tones: ["#172122", "#4c5a21", "#b39079", "#587b9b", "#c1bcb6"],
     desc: {
       pl: "Dzienny film kinowy Kodaka z kopią 2383: łagodnie przygaszone światła i powściągliwy kolor, kino bez przesady.",
       en: "Kodak daylight cinema stock on a 2383 print: gently held-back highlights and restrained colour, cinema without excess."
@@ -462,6 +492,7 @@ const FILMS = [
   // ── Czerń i biel ─────────────────────────────────────────────────────────
   {
     id: "delta-100", grkitId: "delta-100-v1", name: "Delta 100", kind: "bw",
+    tones: ["#2a2a2a", "#696969", "#a3a3a3", "#929292", "#cfcfcf"],
     desc: {
       pl: "Nowoczesny, drobnoziarnisty cz-b: gładkie tony, kontrolowany kontrast, mnóstwo detalu.",
       en: "Modern, fine-grained black and white: smooth tones, controlled contrast, lots of detail."
@@ -478,6 +509,7 @@ const FILMS = [
   },
   {
     id: "double-x-5222", grkitId: "double-x-5222-mono-v1", name: "Double-X 5222", kind: "bw",
+    tones: ["#111111", "#1e1e1e", "#959595", "#8b8b8b", "#f0f0f0"],
     desc: {
       pl: "Kinowy cz-b Kodaka: głębokie czernie, połysk świateł i klimat klasycznego kina noir.",
       en: "Kodak's cinema black and white: deep blacks, glowing highlights and classic film-noir mood."
@@ -494,6 +526,7 @@ const FILMS = [
   },
   {
     id: "hp5-plus-400", grkitId: "hp5-plus-400-mono-v1", name: "HP5 Plus 400", kind: "bw",
+    tones: ["#1a1a1a", "#4c4c4c", "#a0a0a0", "#888888", "#e0e0e0"],
     desc: {
       pl: "Uniwersalny, wybaczający cz-b reportażysty: średni kontrast i naturalne tony w każdym świetle.",
       en: "The forgiving all-round reportage black and white: medium contrast, natural tones in any light."
@@ -510,6 +543,7 @@ const FILMS = [
   },
   {
     id: "neopan-acros", grkitId: "neopan-acros-100-v1", name: "Neopan Acros", kind: "bw",
+    tones: ["#202020", "#575757", "#898989", "#686868", "#b3b3b3"],
     desc: {
       pl: "Bardzo czysty Fuji o długiej skali tonalnej. Pięknie oddaje mgłę, wodę i subtelne szarości.",
       en: "A very clean Fuji with a long tonal scale. Renders fog, water and subtle greys beautifully."
@@ -526,6 +560,7 @@ const FILMS = [
   },
   {
     id: "tri-x-400-red", grkitId: "red-filter-mono-v1", name: "Tri-X 400 Red", kind: "bw",
+    tones: ["#262626", "#464646", "#9b9b9b", "#535353", "#b5b5b5"],
     desc: {
       pl: "Tri-X z czerwonym filtrem: ciemnieje błękitne niebo, chmury świecą, a skóra się wygładza.",
       en: "Tri-X with a red filter: blue skies go dark, clouds glow and skin smooths out."
@@ -542,6 +577,7 @@ const FILMS = [
   },
   {
     id: "t-max-400", grkitId: "t-max-400-v1", name: "T-Max 400", kind: "bw",
+    tones: ["#1d1d1d", "#606060", "#989898", "#828282", "#c9c9c9"],
     desc: {
       pl: "Ostry, nowoczesny cz-b o wysokiej czułości: czysty detal nawet przy słabym świetle.",
       en: "Sharp, modern high-speed black and white: clean detail even in low light."
@@ -558,6 +594,7 @@ const FILMS = [
   },
   {
     id: "tri-x-400", grkitId: "trix-400-mono-v1", name: "Tri-X 400", kind: "bw",
+    tones: ["#262626", "#414141", "#7b7b7b", "#717171", "#b5b5b5"],
     desc: {
       pl: "Klasyka fotografii ulicznej: wyrazisty kontrast, mocne czernie, surowy reportażowy charakter.",
       en: "The street-photography classic: punchy contrast, strong blacks, raw documentary character."
@@ -574,6 +611,7 @@ const FILMS = [
   },
   {
     id: "xp2-super", grkitId: "xp2-super-v1", name: "XP2 Super", kind: "bw",
+    tones: ["#1d1d1d", "#484848", "#8a8a8a", "#7f7f7f", "#bdbdbd"],
     desc: {
       pl: "Chromogeniczny cz-b: bardzo miękkie przejścia, jasne cienie i delikatna, gładka skóra.",
       en: "Chromogenic black and white: very soft transitions, open shadows and delicate, smooth skin."

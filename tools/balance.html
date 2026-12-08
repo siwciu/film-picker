@@ -145,6 +145,13 @@
         if (!film.id || !film.grkitId || !film.name) dataProblems.push(`${label}: brak id/grkitId/name`);
         if (film.kind !== "color" && film.kind !== "bw") dataProblems.push(`${label}: nieznany kind ${film.kind}`);
         if (!hasText(film.desc) || !hasText(film.bestFor)) dataProblems.push(`${label}: brak desc/bestFor w PL lub EN`);
+        // tones: 5 próbek z tools/tones.py; cz-b musi wyjść szare (R = G = B).
+        const tones = Array.isArray(film.tones) ? film.tones : [];
+        if (tones.length !== 5 || !tones.every((c) => /^#[0-9a-f]{6}$/.test(c))) {
+          dataProblems.push(`${label}: tones musi mieć 5 kolorów #rrggbb`);
+        } else if (film.kind === "bw" && tones.some((c) => c.slice(1, 3) !== c.slice(3, 5) || c.slice(3, 5) !== c.slice(5, 7))) {
+          dataProblems.push(`${label}: tones filmu cz-b nie są szare`);
+        }
         for (const [axis, ratings] of Object.entries(film.fit || {})) {
           const q = questionByKey.get(axis);
           if (!q || !(axis in WEIGHTS)) { dataProblems.push(`${label}: nieznana oś fit.${axis}`); continue; }
