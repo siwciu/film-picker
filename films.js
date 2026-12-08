@@ -590,6 +590,9 @@ const FILMS = [
   }
 ];
 
+const COLOR_FILM_COUNT = FILMS.filter((film) => film.kind === "color").length;
+const BW_FILM_COUNT = FILMS.length - COLOR_FILM_COUNT;
+
 // Pytania. Każde odpowiada na inną rzecz, więc odpowiedzi się nie dublują:
 //   kind    – medium (kolor / cz-b),
 //   subject – CO fotografujesz,
@@ -604,9 +607,9 @@ const QUESTIONS = [
       en: "Pick the medium — the question about the look will adapt to it."
     },
     options: [
-      { value: "color", icon: "🌈", label: { pl: "Kolor", en: "Colour" }, note: { pl: "28 filmlooków kolorowych", en: "28 colour looks" } },
-      { value: "bw", icon: "◐", label: { pl: "Czerń i biel", en: "Black and white" }, note: { pl: "8 filmlooków cz-b", en: "8 monochrome looks" } },
-      { value: "any", icon: "✳", label: { pl: "Bez preferencji", en: "No preference" }, note: { pl: "Wszystkie 36", en: "All 36" } }
+      { value: "color", icon: "🌈", label: { pl: "Kolor", en: "Colour" }, note: { pl: `${COLOR_FILM_COUNT} filmlooków kolorowych`, en: `${COLOR_FILM_COUNT} colour looks` } },
+      { value: "bw", icon: "◐", label: { pl: "Czerń i biel", en: "Black and white" }, note: { pl: `${BW_FILM_COUNT} filmlooków cz-b`, en: `${BW_FILM_COUNT} monochrome looks` } },
+      { value: "any", icon: "✳", label: { pl: "Bez preferencji", en: "No preference" }, note: { pl: `Wszystkie ${FILMS.length}`, en: `All ${FILMS.length}` } }
     ]
   },
   {
@@ -692,12 +695,7 @@ function fitValue(film, key, answer) {
 }
 
 function scoreFilm(film, answers) {
-  let score = 0;
-  for (const [key, weight] of Object.entries(WEIGHTS)) {
-    const answer = answers[key];
-    if (answer) score += weight * fitValue(film, key, answer);
-  }
-  return score;
+  return scoreBreakdown(film, answers).reduce((sum, part) => sum + part.points, 0);
 }
 
 // Suma wszystkich dopasowań — mniejsza = film bardziej wyspecjalizowany.
@@ -709,7 +707,7 @@ function filmBreadth(film) {
 }
 
 // Wkład każdej odpowiedzi w wynik filmu: [{ key, value, points }], malejąco, bez zer.
-// Suma `points` = scoreFilm(film, answers).
+// scoreFilm() sumuje te punkty, więc wyjaśnienie zawsze zgadza się z wynikiem.
 function scoreBreakdown(film, answers) {
   const parts = [];
   for (const [key, weight] of Object.entries(WEIGHTS)) {

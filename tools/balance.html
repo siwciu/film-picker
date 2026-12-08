@@ -111,11 +111,60 @@
       out.insertAdjacentHTML("beforeend", html);
       results.scenes = { count: SCENES.length, problems: sceneProblems, rows: sceneRows, share };
     }
+    // ── Dane: poprawność FILMS / QUESTIONS / WEIGHTS (literówka w kluczu fit cicho dawałaby 0) ──
+    {
+      const dataProblems = [];
+      const hasText = (text) => Boolean(text && text.pl && text.en);
+      const questionByKey = new Map(QUESTIONS.map((q) => [q.key, q]));
+      const duplicates = (values) => values.filter((value, i) => values.indexOf(value) !== i);
+
+      for (const q of QUESTIONS) {
+        if (!hasText(q.title) || !hasText(q.hint)) dataProblems.push(`pytanie ${q.key}: brak title/hint w PL lub EN`);
+        duplicates(q.options.map((o) => o.value)).forEach((v) => dataProblems.push(`pytanie ${q.key}: powtórzona opcja ${v}`));
+        for (const o of q.options) {
+          if (!o.icon || !hasText(o.label) || !hasText(o.note)) dataProblems.push(`opcja ${q.key}=${o.value}: brak icon/label/note w PL lub EN`);
+          for (const kind of o.kinds || []) {
+            if (!questionByKey.get("kind").options.some((k) => k.value === kind)) dataProblems.push(`opcja ${q.key}=${o.value}: nieznany kinds ${kind}`);
+          }
+          for (const [key, values] of Object.entries(o.hideIf || {})) {
+            const target = questionByKey.get(key);
+            if (!target) { dataProblems.push(`opcja ${q.key}=${o.value}: hideIf na nieznane pytanie ${key}`); continue; }
+            values.filter((v) => !target.options.some((t) => t.value === v))
+              .forEach((v) => dataProblems.push(`opcja ${q.key}=${o.value}: hideIf ${key}=${v} nie istnieje`));
+          }
+        }
+      }
+      for (const key of Object.keys(WEIGHTS)) {
+        if (!questionByKey.has(key)) dataProblems.push(`WEIGHTS: nieznana oś ${key}`);
+      }
+
+      duplicates(FILMS.map((f) => f.id)).forEach((id) => dataProblems.push(`FILMS: powtórzone id ${id}`));
+      duplicates(FILMS.map((f) => f.grkitId)).forEach((id) => dataProblems.push(`FILMS: powtórzone grkitId ${id}`));
+      for (const film of FILMS) {
+        const label = `film ${film.id}`;
+        if (!film.id || !film.grkitId || !film.name) dataProblems.push(`${label}: brak id/grkitId/name`);
+        if (film.kind !== "color" && film.kind !== "bw") dataProblems.push(`${label}: nieznany kind ${film.kind}`);
+        if (!hasText(film.desc) || !hasText(film.bestFor)) dataProblems.push(`${label}: brak desc/bestFor w PL lub EN`);
+        for (const [axis, ratings] of Object.entries(film.fit || {})) {
+          const q = questionByKey.get(axis);
+          if (!q || !(axis in WEIGHTS)) { dataProblems.push(`${label}: nieznana oś fit.${axis}`); continue; }
+          for (const [answer, value] of Object.entries(ratings)) {
+            if (!q.options.some((o) => o.value === answer)) dataProblems.push(`${label}: fit.${axis}.${answer} — nie ma takiej opcji`);
+            if (!Number.isInteger(value) || value < 0 || value > 3) dataProblems.push(`${label}: fit.${axis}.${answer} = ${value} (poza 0–3)`);
+          }
+        }
+      }
+      duplicates(SCENES.map((s) => s.id)).forEach((id) => dataProblems.push(`SCENES: powtórzone id ${id}`));
+
+      out.insertAdjacentHTML("beforeend", `<h2>Dane — ${FILMS.length} filmów, ${QUESTIONS.length} pytań, ${SCENES.length} scen</h2>
+        <p class="${dataProblems.length ? "bad" : ""}">${dataProblems.length ? dataProblems.join("<br>") : "✅ Dane poprawne."}</p>`);
+      results.data = { problems: dataProblems };
+    }
     window.balanceResults = results;
     const total = Object.values(results).flatMap((r) => r.problems);
     out.insertAdjacentHTML("afterbegin", total.length
       ? `<p class="bad">Problemy: ${total.join("; ")}</p>`
-      : `<p>✅ Każdy film jest osiągalny jako #1, żaden nie przekracza ${DOMINANCE_LIMIT}× sprawiedliwego udziału.</p>`);
+      : `<p>✅ Każdy film jest osiągalny jako #1, żaden nie przekracza ${DOMINANCE_LIMIT}× sprawiedliwego udziału, dane są poprawne.</p>`);
   </script>
 </body>
 </html>

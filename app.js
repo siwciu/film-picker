@@ -5,16 +5,13 @@
   const progressWrap = document.getElementById("progress-wrap");
   const progress = document.getElementById("progress");
   const stepLabel = document.getElementById("step-label");
-  const answerCount = document.getElementById("answer-count");
+  const answerCountLabel = document.getElementById("answer-count");
   const catalogList = document.getElementById("catalog-list");
   const catalogToggle = document.getElementById("catalog-toggle");
   const languageSelect = document.getElementById("language-select");
   const checkUpdatesButton = document.getElementById("check-updates");
   const updateStatus = document.getElementById("update-status");
   const metaDescription = document.getElementById("meta-description");
-
-  const colorCount = FILMS.filter((film) => film.kind === "color").length;
-  const bwCount = FILMS.length - colorCount;
 
   const copy = {
     pl: {
@@ -37,7 +34,8 @@
       modeLabel: "Tryb wyboru", modeSurvey: "Ankieta", modeScenes: "Sceny",
       scenesLead: "Wybierz scenę, która jest najbliżej Twojego kadru — od razu dostaniesz trzy filmlooki.",
       scenesTitle: "Jaka to scena?",
-      sceneLabel: "Scena", refine: "Doprecyzuj w ankiecie", backToScenes: "Wróć do scen",      editAnswers: "Zmień odpowiedzi", recommendAgain: "Dobierz ponownie",
+      sceneLabel: "Scena", refine: "Doprecyzuj w ankiecie", backToScenes: "Wróć do scen",
+      editAnswers: "Zmień odpowiedzi", recommendAgain: "Dobierz ponownie",
       resultNote: "FilmPicker podpowiada kierunek artystyczny. To nie jest pomiar światła ani gwarancja identycznego odwzorowania filmu.",
       effectsGuide: "Przewodnik po efektach", allLooks: "Wszystkie filmlooki",
       catalogIntro: `${FILMS.length} wbudowanych efektów GRKit v1.7.3 z opisem, do czego najlepiej się nadają.`,
@@ -72,7 +70,8 @@
       modeLabel: "Choice mode", modeSurvey: "Questions", modeScenes: "Scenes",
       scenesLead: "Pick the scene closest to your shot — you get three film looks right away.",
       scenesTitle: "What is the scene?",
-      sceneLabel: "Scene", refine: "Refine in the questions", backToScenes: "Back to scenes",      editAnswers: "Change answers", recommendAgain: "Recommend again",
+      sceneLabel: "Scene", refine: "Refine in the questions", backToScenes: "Back to scenes",
+      editAnswers: "Change answers", recommendAgain: "Recommend again",
       resultNote: "FilmPicker suggests an artistic direction. It does not measure light or guarantee an exact film reproduction.",
       effectsGuide: "Film look guide", allLooks: "All film looks",
       catalogIntro: `${FILMS.length} built-in GRKit v1.7.3 effects and what each one does best.`,
@@ -94,8 +93,21 @@
   const UPDATE_CHECKED_AT_KEY = "film-picker-look-check-at";
   const UPDATE_STATUS_KEY = "film-picker-look-check-status";
   const UPDATE_IDS_KEY = "film-picker-new-look-ids";
+  const LANGUAGE_KEY = "film-picker-language";
   // Stable GRKit effect IDs of the catalog in films.js.
-  const KNOWN_FILMLOOK_IDS = FILMS.map((film) => film.grkitId);
+  const KNOWN_FILMLOOK_IDS = new Set(FILMS.map((film) => film.grkitId));
+
+  // Static texts in index.html: element id → key in `copy`.
+  const STATIC_TEXT = {
+    "language-label": "language",
+    "catalog-eyebrow": "effectsGuide",
+    "catalog-title": "allLooks",
+    "catalog-intro": "catalogIntro",
+    "catalog-source-copy": "catalogSource",
+    "catalog-source-link": "sourceLink",
+    "footnote-copy": "footnote",
+    "footnote-link": "footnoteLink"
+  };
 
   const answers = {};
   let currentStep = 0;
@@ -106,7 +118,7 @@
   let updateState = { status: "idle", newIds: [] };
 
   try {
-    const savedLanguage = localStorage.getItem("film-picker-language");
+    const savedLanguage = localStorage.getItem(LANGUAGE_KEY);
     if (savedLanguage === "pl" || savedLanguage === "en") language = savedLanguage;
   } catch (error) {
     console.error("Nie udało się odczytać zapisanego języka FilmPicker.", error);
@@ -128,6 +140,25 @@
     return element;
   };
 
+  const makeButton = (className, text, onClick) => {
+    const button = make("button", className, text);
+    button.type = "button";
+    if (onClick) button.addEventListener("click", onClick);
+    return button;
+  };
+
+  // Section opened by the eyebrow + h1 header shared by all wizard screens.
+  const makeSection = (eyebrow, title) => {
+    const section = document.createElement("section");
+    section.append(make("p", "eyebrow", eyebrow));
+    section.append(make("h1", "", title));
+    return section;
+  };
+
+  const answerCount = () => Object.keys(answers).length;
+  // Start screen: first question with no answers yet — the only place for the Survey/Scenes switch.
+  const isAtStart = () => currentStep === 0 && answerCount() === 0;
+
   const chosenOption = (question, value) =>
     question.options.find((option) => option.value === value);
 
@@ -146,15 +177,10 @@
     const text = copy[language];
     document.documentElement.lang = language;
     metaDescription.content = text.description;
-    document.getElementById("language-label").textContent = text.language;
-    document.getElementById("progress-wrap").setAttribute("aria-label", text.progress);
-    document.getElementById("catalog-eyebrow").textContent = text.effectsGuide;
-    document.getElementById("catalog-title").textContent = text.allLooks;
-    document.getElementById("catalog-intro").textContent = text.catalogIntro;
-    document.getElementById("catalog-source-copy").textContent = text.catalogSource;
-    document.getElementById("catalog-source-link").textContent = text.sourceLink;
-    document.getElementById("footnote-copy").textContent = text.footnote;
-    document.getElementById("footnote-link").textContent = text.footnoteLink;
+    for (const [id, key] of Object.entries(STATIC_TEXT)) {
+      document.getElementById(id).textContent = text[key];
+    }
+    progressWrap.setAttribute("aria-label", text.progress);
     catalogToggle.textContent = catalogOpen ? text.returnToQuestions : `${text.catalog} · ${FILMS.length}`;
     renderUpdateStatus();
   }
@@ -259,8 +285,7 @@
     renderUpdateStatus();
     try {
       const latestIds = await fetchLatestFilmlookIds();
-      const knownIds = new Set(KNOWN_FILMLOOK_IDS);
-      const newIds = latestIds.filter((id) => !knownIds.has(id));
+      const newIds = latestIds.filter((id) => !KNOWN_FILMLOOK_IDS.has(id));
       const status = newIds.length ? "new" : "none";
       saveUpdateCache(Date.now(), status, newIds);
       updateState = { status, newIds };
@@ -286,13 +311,11 @@
     wrap.setAttribute("role", "group");
     wrap.setAttribute("aria-label", t("modeLabel"));
     [["survey", "modeSurvey"], ["scenes", "modeScenes"]].forEach(([mode, key]) => {
-      const button = make("button", mode === entryMode ? "mode-button active" : "mode-button", t(key));
-      button.type = "button";
-      button.setAttribute("aria-pressed", String(mode === entryMode));
-      button.addEventListener("click", () => {
+      const button = makeButton(mode === entryMode ? "mode-button active" : "mode-button", t(key), () => {
         entryMode = mode;
         render();
       });
+      button.setAttribute("aria-pressed", String(mode === entryMode));
       wrap.append(button);
     });
     return wrap;
@@ -300,27 +323,23 @@
 
   function renderScenes() {
     progressWrap.hidden = true;
-    const section = document.createElement("section");
-    section.append(make("p", "eyebrow", t("findLook")));
-    section.append(make("h1", "", t("fitLook")));
+    const section = makeSection(t("findLook"), t("fitLook"));
     section.append(make("p", "lead", t("scenesLead")));
     section.append(makeModeSwitch());
     section.append(make("h2", "question-title", t("scenesTitle")));
 
     const grid = make("div", "scene-grid");
     SCENES.forEach((scene) => {
-      const button = make("button", "scene-card");
-      button.type = "button";
-      button.append(make("span", "scene-icon", scene.icon));
-      button.append(make("span", "scene-title", loc(scene.title)));
-      button.append(make("span", "scene-desc", loc(scene.desc)));
-      button.addEventListener("click", () => {
+      const button = makeButton("scene-card", undefined, () => {
         activeScene = scene;
         Object.assign(answers, scene.answers);
         currentStep = QUESTIONS.length;
         render();
         window.scrollTo(0, 0);
       });
+      button.append(make("span", "scene-icon", scene.icon));
+      button.append(make("span", "scene-title", loc(scene.title)));
+      button.append(make("span", "scene-desc", loc(scene.desc)));
       grid.append(button);
     });
     section.append(grid);
@@ -335,7 +354,7 @@
   }
 
   function renderLivePicks() {
-    if (Object.keys(answers).length === 0) return null;
+    if (answerCount() === 0) return null;
 
     const ranked = rankFilms(answers);
     const hasStyleAnswer = QUESTIONS.some((question) => question.key !== "kind" && answers[question.key]);
@@ -360,14 +379,12 @@
     const question = QUESTIONS[currentStep];
     progressWrap.hidden = false;
     stepLabel.textContent = t("step", currentStep + 1, QUESTIONS.length);
-    answerCount.textContent = t("answers", Object.keys(answers).length);
+    answerCountLabel.textContent = t("answers", answerCount());
     renderProgress();
 
-    const section = document.createElement("section");
-    section.append(make("p", "eyebrow", t("findLook")));
-    section.append(make("h1", "", t("fitLook")));
+    const section = makeSection(t("findLook"), t("fitLook"));
     section.append(make("p", "lead", t("wizardLead")));
-    if (currentStep === 0 && Object.keys(answers).length === 0) section.append(makeModeSwitch());
+    if (isAtStart()) section.append(makeModeSwitch());
     section.append(make("h2", "question-title", loc(question.title)));
     section.append(make("p", "question-hint", loc(question.hint)));
 
@@ -375,24 +392,23 @@
     options.setAttribute("role", "group");
     options.setAttribute("aria-label", loc(question.title));
     visibleOptions(question, answers).forEach((option) => {
-      const button = make("button", "option");
-      button.type = "button";
-      const label = loc(option.label);
-      const note = loc(option.note);
-      if (answers[question.key] === option.value) button.classList.add("selected");
-      button.setAttribute("aria-label", note ? `${label}. ${note}` : label);
-      button.setAttribute("aria-pressed", String(answers[question.key] === option.value));
-      button.append(make("span", "option-icon", option.icon));
-      const optionElement = make("span", "option-label", label);
-      if (note) optionElement.append(make("span", "option-note", note));
-      button.append(optionElement);
-      button.addEventListener("click", () => {
+      const button = makeButton("option", undefined, () => {
         answers[question.key] = option.value;
         activeScene = null;
         pruneAnswers();
         currentStep += 1;
         render();
       });
+      const label = loc(option.label);
+      const note = loc(option.note);
+      const selected = answers[question.key] === option.value;
+      if (selected) button.classList.add("selected");
+      button.setAttribute("aria-label", note ? `${label}. ${note}` : label);
+      button.setAttribute("aria-pressed", String(selected));
+      button.append(make("span", "option-icon", option.icon));
+      const optionElement = make("span", "option-label", label);
+      if (note) optionElement.append(make("span", "option-note", note));
+      button.append(optionElement);
       options.append(button);
     });
     section.append(options);
@@ -402,18 +418,12 @@
 
     const nav = make("div", "nav-row");
     if (currentStep > 0) {
-      const back = make("button", "action secondary", t("back"));
-      back.type = "button";
-      back.addEventListener("click", () => {
+      nav.append(makeButton("action secondary", t("back"), () => {
         currentStep -= 1;
         render();
-      });
-      nav.append(back);
+      }));
     }
-    const reset = make("button", "text-button", t("restart"));
-    reset.type = "button";
-    reset.addEventListener("click", restart);
-    nav.append(reset);
+    nav.append(makeButton("text-button", t("restart"), restart));
     section.append(nav);
     wizardContent.replaceChildren(section);
   }
@@ -421,12 +431,10 @@
   function renderResults() {
     progressWrap.hidden = false;
     stepLabel.textContent = t("recommendations");
-    answerCount.textContent = t("proposals");
+    answerCountLabel.textContent = t("proposals");
     renderProgress();
 
-    const section = document.createElement("section");
-    section.append(make("p", "eyebrow", t("ready")));
-    section.append(make("h1", "", t("threeLooks")));
+    const section = makeSection(t("ready"), t("threeLooks"));
     if (activeScene) {
       const banner = make("div", "scene-banner");
       banner.append(make("span", "scene-icon", activeScene.icon));
@@ -469,9 +477,7 @@
     section.append(results);
 
     const nav = make("div", "nav-row");
-    const edit = make("button", "action secondary", activeScene ? t("refine") : t("editAnswers"));
-    edit.type = "button";
-    edit.addEventListener("click", () => {
+    const edit = makeButton("action secondary", activeScene ? t("refine") : t("editAnswers"), () => {
       if (activeScene) {
         // Odpowiedzi sceny zostają zaznaczone; ankieta zaczyna od początku.
         activeScene = null;
@@ -483,9 +489,7 @@
       render();
       window.scrollTo(0, 0);
     });
-    const reset = make("button", "action primary", activeScene ? t("backToScenes") : t("recommendAgain"));
-    reset.type = "button";
-    reset.addEventListener("click", restart);
+    const reset = makeButton("action primary", activeScene ? t("backToScenes") : t("recommendAgain"), restart);
     nav.append(edit, reset);
     section.append(nav);
     section.append(make("p", "source-note", t("resultNote")));
@@ -502,12 +506,13 @@
     catalogList.replaceChildren();
     for (const kind of ["color", "bw"]) {
       const group = make("section", "");
-      group.append(make("p", "eyebrow", `${kind === "bw" ? t("bwGroup") : t("colorGroup")} · ${kind === "bw" ? bwCount : colorCount}`));
+      const isBw = kind === "bw";
+      group.append(make("p", "eyebrow", `${isBw ? t("bwGroup") : t("colorGroup")} · ${isBw ? BW_FILM_COUNT : COLOR_FILM_COUNT}`));
       FILMS.filter((film) => film.kind === kind).forEach((film) => {
         const card = make("article", "catalog-card");
         const heading = make("div", "catalog-heading");
         heading.append(make("span", "catalog-name", film.name));
-        heading.append(make("span", "catalog-type", kind === "bw" ? "B&W" : "Color"));
+        heading.append(make("span", "catalog-type", isBw ? "B&W" : "Color"));
         card.append(heading);
         card.append(make("p", "", loc(film.desc)));
         card.append(makeBestFor(film));
@@ -522,7 +527,7 @@
     wizardView.hidden = false;
     catalogView.hidden = true;
     if (currentStep >= QUESTIONS.length) renderResults();
-    else if (entryMode === "scenes" && currentStep === 0 && Object.keys(answers).length === 0) renderScenes();
+    else if (entryMode === "scenes" && isAtStart()) renderScenes();
     else renderQuestion();
   }
 
@@ -546,7 +551,7 @@
   languageSelect.addEventListener("change", () => {
     language = languageSelect.value === "en" ? "en" : "pl";
     try {
-      localStorage.setItem("film-picker-language", language);
+      localStorage.setItem(LANGUAGE_KEY, language);
     } catch (error) {
       console.error("Nie udało się zapisać ustawienia języka FilmPicker.", error);
     }
@@ -557,18 +562,10 @@
 
   checkUpdatesButton.addEventListener("click", () => checkForNewFilmlooks(true));
 
-  const cachedUpdates = readUpdateCache();
-  const cachedAge = cachedUpdates ? Date.now() - cachedUpdates.checkedAt : -1;
-  if (cachedUpdates && cachedAge >= 0 && cachedAge < UPDATE_CHECK_INTERVAL) {
-    updateState = {
-      status: cachedUpdates.status,
-      newIds: cachedUpdates.ids
-    };
-  }
-
   applyLanguage();
   render();
-  if (updateState.status === "idle") checkForNewFilmlooks();
+  // Shows a cached result (< 24 h) immediately; otherwise asks GitHub.
+  checkForNewFilmlooks();
 
   if ("serviceWorker" in navigator) {
     // Aplikacja z ekranu początkowego iPhone'a jest zwykle tylko wybudzana, a nie uruchamiana
@@ -578,7 +575,7 @@
     let reloadPending = false;
     const reloadIfIdle = () => {
       // Nie przerywaj wypełniania ankiety: poczekaj, aż aplikacja zejdzie w tło.
-      if (reloadPending && (Object.keys(answers).length === 0 || document.visibilityState === "hidden")) {
+      if (reloadPending && (answerCount() === 0 || document.visibilityState === "hidden")) {
         reloadPending = false;
         window.location.reload();
       }
