@@ -44,6 +44,7 @@
       footnote: "Filmlooki są dostępne w GRKit — świetnym projekcie ahonn dla aparatów RICOH GR.",
       footnoteLink: "Poznaj GRKit ↗",
       colorGroup: "Kolor", bwGroup: "Czerń i biel", language: "Język",
+      colorBadge: "Kolor", bwBadge: "Cz-b",
       description: "Dobierz filmlook GRKit do tematu i światła.",
       checkLooks: "Sprawdź nowości", checkingLooks: "Sprawdzam filmlooki GRKit…",
       noNewLooks: "Brak nowych filmlooków",
@@ -80,6 +81,7 @@
       footnote: "The film looks are available in GRKit, a great project by ahonn for RICOH GR cameras.",
       footnoteLink: "Discover GRKit ↗",
       colorGroup: "Colour", bwGroup: "Black and white", language: "Language",
+      colorBadge: "Colour", bwBadge: "B&W",
       description: "Find a GRKit film look for your subject and lighting.",
       checkLooks: "Check for new looks", checkingLooks: "Checking GRKit film looks…",
       noNewLooks: "No new film looks found.",
@@ -512,7 +514,7 @@
         const card = make("article", "catalog-card");
         const heading = make("div", "catalog-heading");
         heading.append(make("span", "catalog-name", film.name));
-        heading.append(make("span", "catalog-type", isBw ? "B&W" : "Color"));
+        heading.append(make("span", "catalog-type", isBw ? t("bwBadge") : t("colorBadge")));
         card.append(heading);
         card.append(make("p", "", loc(film.desc)));
         card.append(makeBestFor(film));
