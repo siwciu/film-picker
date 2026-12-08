@@ -4,7 +4,7 @@
 
 ## Co to jest
 Statyczna aplikacja webowa / PWA (bez frameworka, bez builda, bez zależności npm), która przez
-4-pytaniową ankietę dobiera 3 z **30 filmlooków GRKit v1.6.4** (22 kolorowe + 8 cz-b).
+4-pytaniową ankietę dobiera 3 z **36 filmlooków GRKit v1.7.3** (28 kolorowych + 8 cz-b).
 GRKit (ahonn, https://grkit.app/) to projekt efektów/LUT dla aparatów RICOH GR — FilmPicker tylko
 podpowiada, który efekt wybrać; nie przetwarza zdjęć. Hostowana na GitHub Pages, instalowana
 na iPhonie („Do ekranu początkowego”). Domyślny język UI: polski, z przełącznikiem PL/EN.
@@ -35,7 +35,7 @@ Pytania (`QUESTIONS`, etykiety `{pl,en}`, opcje z `icon`, `label`, `note`):
    any: natural, warm, vivid, soft, cinematic, dramatic. Filmy kolorowe mają też oceny `dramatic`
    (używane w trybie any), cz-b mają `natural` itd.
 
-`SCENES` (od v2.2, 14 szt.): `{ id, icon, title:{pl,en}, desc:{pl,en}, answers:{kind,subject,light,look} }` — gotowy zestaw
+`SCENES` (od v2.2, 20 szt.): `{ id, icon, title:{pl,en}, desc:{pl,en}, answers:{kind,subject,light,look} }` — gotowy zestaw
 odpowiedzi do `rankFilms` (silnik bez zmian); odpowiedzi muszą być prawidłowymi opcjami `QUESTIONS` (`kinds`, `hideIf`),
 waliduje to `tools/balance.html`. UI: przełącznik Ankieta/Sceny na starcie (`entryMode`), kliknięcie sceny → wyniki
 z bannerem sceny (`activeScene`), „Doprecyzuj w ankiecie” → ankieta od kroku 1 z zaznaczonymi odpowiedziami sceny.
@@ -53,8 +53,8 @@ Podgląd „Aktualne typy” pokazuje tylko filmy z wynikiem > 0; wynik końcowy
 - Pytania nie mogą się dublować (jedna oś = jedna informacja).
 - **Po każdej zmianie `fit`/`WEIGHTS`/opcji otwórz `http://localhost:8000/tools/balance.html`**
   (wynik też w `window.balanceResults`; sekcja „Sceny”: walidacja + top 3 każdej sceny + ostrzeżenie, gdy film jest
-  w top 3 >50% scen). Stan 2026-11-30: brak problemów; kolor 246 ścieżek,
-  top3 od 6,5% (Kodachrome, UltraMax) do 22% (Eterna 500T); cz-b 205 ścieżek, 31–45%.
+  w top 3 >50% scen). Stan 2026-12-08 (28 kolorowych): brak problemów; kolor 246 ścieżek,
+  top3 od 4,5% (Kodachrome) do 15,9% (Vision3 500T); cz-b 205 ścieżek, 31–45%; max udział sceny: Instax 4/20.
 
 ## i18n
 - Teksty UI: `copy.pl` / `copy.en` w `app.js`, `t(key, ...args)`; dane z `films.js` przez `loc({pl,en})`.
@@ -69,10 +69,10 @@ porównanie z `grkitId` filmów. Nowości = link do https://grkit.app/install/#e
 ## Konwencje / przy zmianach
 - **Wersja aplikacji** (wymóg użytkownika): widoczna obok nazwy w nagłówku, `<span id="app-version">vX.Y</span>`
   w `index.html`. Przy każdej modyfikacji aplikacji podbij ją: drobna zmiana/poprawka → +0.1
-  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a); 2.1 = automatyczne odświeżanie PWA; 2.2 = tryb Sceny + „Dlaczego ten film?”; 2.3 = `fitValue()` — brak osi w `fit` liczony jako 0.
+  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a); 2.1 = automatyczne odświeżanie PWA; 2.2 = tryb Sceny + „Dlaczego ten film?”; 2.3 = `fitValue()` — brak osi w `fit` liczony jako 0; 2.4 = 6 filmlooków GRKit v1.7.3 (Portra 160/800/800 +1, Vision3 50D/200T, Verita 200D) + 6 scen.
 - Ścieżki względne (`./…`) — wymagane dla GitHub Pages.
 - **Po zmianie plików podbij wersję**: `CACHE_NAME` w `sw.js` i `?v=N` przy `films.js` i `app.js`
-  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v11, `films.js?v=9`, `app.js?v=9`).
+  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v12, `films.js?v=10`, `app.js?v=10`).
   To techniczny numer cache, niezależny od wersji aplikacji powyżej. Zmiana `CACHE_NAME` = zmiana
   bajtów `sw.js`, a to wyzwala aktualizację u użytkowników — bez niej zainstalowane PWA nie odświeżą się.
 - Aktualizacja PWA (od v2.1): SW pobiera pliki z `cache: "no-cache"` (omija ~10-min HTTP cache

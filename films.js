@@ -1,4 +1,4 @@
-// Katalog filmlooków GRKit v1.6.4 i silnik rekomendacji FilmPicker.
+// Katalog filmlooków GRKit v1.7.3 i silnik rekomendacji FilmPicker.
 //
 // Każdy film ma macierz dopasowania `fit` w skali 0–3 dla trzech osi decyzji:
 //   subject – główny temat kadru,
@@ -361,6 +361,103 @@ const FILMS = [
       look: { vivid: 3, warm: 1 }
     }
   },
+  // Filmlooki dodane w GRKit v1.7.3 (spektrafilm).
+  {
+    id: "portra-160", grkitId: "portra-160-endura-v1", name: "Portra 160", kind: "color",
+    desc: {
+      pl: "Najspokojniejsza Portra: drobne ziarno, jasne cienie i pastelowa, gładka skóra nawet w ostrym świetle.",
+      en: "The calmest Portra: fine grain, open shadows and pastel, smooth skin even in bright light."
+    },
+    bestFor: {
+      pl: "portret i ludzie w jasny, słoneczny dzień, plener w południe",
+      en: "portraits and people on bright sunny days, outdoor shoots at midday"
+    },
+    fit: {
+      subject: { portrait: 3, everyday: 2 },
+      light: { sun: 3, overcast: 1, golden: 1 },
+      look: { soft: 3, natural: 2 }
+    }
+  },
+  {
+    id: "portra-800-box", grkitId: "portra-800-endura-v1", name: "Portra 800", kind: "color",
+    desc: {
+      pl: "Portra 800 wywołana normalnie: najmiększa i najmniej nasycona z rodziny, naturalna skóra przy słabym świetle.",
+      en: "Portra 800 at box speed: the softest and least saturated of the family, natural skin in low light."
+    },
+    bestFor: {
+      pl: "ludzie o zmierzchu, we wnętrzu i w szary wieczór",
+      en: "people at dusk, indoors and on grey evenings"
+    },
+    fit: {
+      subject: { portrait: 3, everyday: 2, street: 1 },
+      light: { blue: 3, indoor: 2, moody: 1 },
+      look: { natural: 3, soft: 2 }
+    }
+  },
+  {
+    id: "portra-800-push1", grkitId: "portra-800-push1-v1", name: "Portra 800 +1", kind: "color",
+    desc: {
+      pl: "Portra 800 przeciągnięta o 1 EV: więcej kontrastu i soczystszy kolor niż normalnie, łagodniej niż +2.",
+      en: "Portra 800 pushed one stop: more contrast and juicier colour than box speed, gentler than +2."
+    },
+    bestFor: {
+      pl: "koncerty, imprezy i kolorowe wnętrza wieczorem",
+      en: "concerts, parties and colourful interiors in the evening"
+    },
+    fit: {
+      subject: { everyday: 3, street: 2, portrait: 1 },
+      light: { indoor: 3, night: 2 },
+      look: { vivid: 3, warm: 2 }
+    }
+  },
+  {
+    id: "vision3-50d", grkitId: "vision3-50d-2383-v1", name: "Vision3 50D", kind: "color",
+    desc: {
+      pl: "Najdrobniejszy dzienny film kinowy Kodaka z kopią 2383: głębokie czernie, czysty kolor, kadr jak z kina drogi.",
+      en: "Kodak's finest-grained daylight cinema stock on a 2383 print: deep blacks, clean colour, a road-movie frame."
+    },
+    bestFor: {
+      pl: "krajobraz i przyroda w pełnym słońcu, szerokie plany",
+      en: "landscapes and nature in full sun, wide shots"
+    },
+    fit: {
+      subject: { landscape: 3, nature: 2, architecture: 1 },
+      light: { sun: 3, golden: 2 },
+      look: { cinematic: 3, natural: 1 }
+    }
+  },
+  {
+    id: "vision3-200t", grkitId: "vision3-200t-2393-v1", name: "Vision3 200T", kind: "color",
+    desc: {
+      pl: "Tungstenowy film kinowy z kopią Premier 2393: miększy niż 500T, ciepłe lampy i spokojne, filmowe cienie.",
+      en: "Tungsten cinema stock on a Premier 2393 print: softer than 500T, warm lamps and calm, filmic shadows."
+    },
+    bestFor: {
+      pl: "ludzie we wnętrzu przy lampach i świecach, wieczorne sceny",
+      en: "people indoors under lamps and candles, evening scenes"
+    },
+    fit: {
+      subject: { portrait: 3, everyday: 2 },
+      light: { indoor: 3, blue: 2, night: 1 },
+      look: { cinematic: 3, warm: 1 }
+    }
+  },
+  {
+    id: "verita-200d", grkitId: "verita-200d-2383-v1", name: "Verita 200D", kind: "color",
+    desc: {
+      pl: "Dzienny film kinowy Kodaka z kopią 2383: łagodnie przygaszone światła i powściągliwy kolor, kino bez przesady.",
+      en: "Kodak daylight cinema stock on a 2383 print: gently held-back highlights and restrained colour, cinema without excess."
+    },
+    bestFor: {
+      pl: "codzienność i ludzie w pochmurny dzień lub o złotej godzinie",
+      en: "everyday life and people on cloudy days or at golden hour"
+    },
+    fit: {
+      subject: { everyday: 3, portrait: 2, nature: 1 },
+      light: { overcast: 3, golden: 2 },
+      look: { cinematic: 3, soft: 1 }
+    }
+  },
 
   // ── Czerń i biel ─────────────────────────────────────────────────────────
   {
@@ -507,9 +604,9 @@ const QUESTIONS = [
       en: "Pick the medium — the question about the look will adapt to it."
     },
     options: [
-      { value: "color", icon: "🌈", label: { pl: "Kolor", en: "Colour" }, note: { pl: "22 filmlooki kolorowe", en: "22 colour looks" } },
+      { value: "color", icon: "🌈", label: { pl: "Kolor", en: "Colour" }, note: { pl: "28 filmlooków kolorowych", en: "28 colour looks" } },
       { value: "bw", icon: "◐", label: { pl: "Czerń i biel", en: "Black and white" }, note: { pl: "8 filmlooków cz-b", en: "8 monochrome looks" } },
-      { value: "any", icon: "✳", label: { pl: "Bez preferencji", en: "No preference" }, note: { pl: "Wszystkie 30", en: "All 30" } }
+      { value: "any", icon: "✳", label: { pl: "Bez preferencji", en: "No preference" }, note: { pl: "Wszystkie 36", en: "All 36" } }
     ]
   },
   {
@@ -709,6 +806,42 @@ const SCENES = [
     title: { pl: "Delikatny portret w cieniu, cz-b", en: "Gentle portrait in the shade, B&W" },
     desc: { pl: "Miękkie przejścia tonalne i gładka skóra.", en: "Soft tonal transitions and smooth skin." },
     answers: { kind: "bw", subject: "portrait", light: "overcast", look: "soft" }
+  },
+  {
+    id: "concert-club", icon: "🎸",
+    title: { pl: "Koncert w małym klubie", en: "A gig in a small club" },
+    desc: { pl: "Kolorowe reflektory, tłum, energia.", en: "Coloured stage lights, a crowd, energy." },
+    answers: { kind: "color", subject: "everyday", light: "indoor", look: "vivid" }
+  },
+  {
+    id: "candle-dinner", icon: "🕯️",
+    title: { pl: "Kolacja przy świecach", en: "Dinner by candlelight" },
+    desc: { pl: "Ciepłe lampy, twarze w półmroku, kadr jak z filmu.", en: "Warm lamps, faces in half-light, a movie-like frame." },
+    answers: { kind: "color", subject: "portrait", light: "indoor", look: "cinematic" }
+  },
+  {
+    id: "desert-road", icon: "🏜️",
+    title: { pl: "Road trip przez pustynię", en: "Desert road trip" },
+    desc: { pl: "Pusta droga, ostre słońce, szeroki kadr.", en: "An empty road, hard sun, a wide frame." },
+    answers: { kind: "color", subject: "landscape", light: "sun", look: "cinematic" }
+  },
+  {
+    id: "noon-picnic", icon: "🧺",
+    title: { pl: "Piknik w południe", en: "A picnic at noon" },
+    desc: { pl: "Jasne słońce, ludzie na kocu, pastelowa skóra.", en: "Bright sun, people on a blanket, pastel skin." },
+    answers: { kind: "color", subject: "portrait", light: "sun", look: "soft" }
+  },
+  {
+    id: "dusk-terrace", icon: "🌇",
+    title: { pl: "Przyjaciele na tarasie o zmierzchu", en: "Friends on a terrace at dusk" },
+    desc: { pl: "Gasnące niebo, mało światła, naturalna skóra.", en: "A fading sky, little light, natural skin." },
+    answers: { kind: "color", subject: "portrait", light: "blue", look: "natural" }
+  },
+  {
+    id: "cloudy-walk", icon: "🚶",
+    title: { pl: "Rodzinny spacer w pochmurny dzień", en: "A family walk on a cloudy day" },
+    desc: { pl: "Miękkie światło, zwykła chwila w kinowym kadrze.", en: "Soft light, an ordinary moment in a cinematic frame." },
+    answers: { kind: "color", subject: "everyday", light: "overcast", look: "cinematic" }
   }
 ];
 
