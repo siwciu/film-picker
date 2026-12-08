@@ -12,7 +12,7 @@ na iPhonie („Do ekranu początkowego”). Domyślny język UI: polski, z prze�
 ## Pliki
 | Plik | Rola |
 |---|---|
-| `index.html` | Szkielet w stylu iOS + cały CSS (inline `<style>`): pasek nawigacji (`#nav-back`, tytuł z `#app-version`, `#nav-trailing`, `#progress`), jeden kontener `#view`, pasek kart `.tabbar` (Dobierz/Sceny/Katalog/Więcej). Kolory systemowe Apple, jasny/ciemny przez `prefers-color-scheme`, akcent `#ff9500`/`#ff9f0a`, max 600px. Ładuje `films.js?v=N` i `app.js?v=N` z `defer`. |
+| `index.html` | Szkielet w stylu iOS + cały CSS (inline `<style>`): pasek nawigacji (`#nav-back`, tytuł z `#app-version`, `#nav-trailing`, `#progress`), jeden kontener `#view`, pasek kart `.tabbar` (Dobierz/Sceny/Katalog/Więcej). Ciemne kolory systemowe Apple — **zawsze tryb ciemny** (wymóg użytkownika, od v3.1; bez `prefers-color-scheme`), akcent `#ff9f0a`, max 600px. Ładuje `films.js?v=N` i `app.js?v=N` z `defer`. |
 | `films.js` | **Dane i silnik**: `FILMS`, `QUESTIONS`, `WEIGHTS`, funkcje `visibleOptions`, `eligibleFilms`, `scoreFilm`, `filmBreadth`, `rankFilms(answers)` (globalne, czyste — używa ich też `tools/balance.html`). |
 | `app.js` | IIFE z UI: i18n, `activeTab` + `render()` (ankieta, sceny, wyniki, katalog, Więcej), wiersze list `makeRow`/`makeGroup`, ikony SVG `OPTION_ICONS`, karta wyniku z `makeToneStrip`/`makeWhyBars`, sprawdzanie nowości GRKit, rejestracja SW. |
 | `sw.js` | Service worker: network-first z fallbackiem do cache (`CACHE_NAME = "filmpicker-vN"`). |
@@ -76,10 +76,10 @@ porównanie z `grkitId` filmów. Nowości = link do https://grkit.app/install/#e
 ## Konwencje / przy zmianach
 - **Wersja aplikacji** (wymóg użytkownika): widoczna obok nazwy w nagłówku, `<span id="app-version">vX.Y</span>`
   w `index.html`. Przy każdej modyfikacji aplikacji podbij ją: drobna zmiana/poprawka → +0.1
-  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a); 2.1 = automatyczne odświeżanie PWA; 2.2 = tryb Sceny + „Dlaczego ten film?”; 2.3 = `fitValue()` — brak osi w `fit` liczony jako 0; 2.4 = 6 filmlooków GRKit v1.7.3 (Portra 160/800/800 +1, Vision3 50D/200T, Verita 200D) + 6 scen; 2.5 = porządki w kodzie (helpery `makeButton`/`makeSection`, liczby filmów z `FILMS`) + walidacja danych w `tools/balance.html`; 2.6 = tłumaczona etykieta rodzaju w katalogu (Kolor/Cz-b, Colour/B&W); 3.0 = wygląd w stylu iOS (pasek kart, listy grupowane, ikony SVG, jasny/ciemny) + karta wyniku z paskiem tonów GRKit i paskami „Dlaczego”.
+  (2.0 → 2.1), duża przebudowa → nowa wersja główna (→ 3.0). Historia: 2.0 = nowa ankieta (commit 27b6e9a); 2.1 = automatyczne odświeżanie PWA; 2.2 = tryb Sceny + „Dlaczego ten film?”; 2.3 = `fitValue()` — brak osi w `fit` liczony jako 0; 2.4 = 6 filmlooków GRKit v1.7.3 (Portra 160/800/800 +1, Vision3 50D/200T, Verita 200D) + 6 scen; 2.5 = porządki w kodzie (helpery `makeButton`/`makeSection`, liczby filmów z `FILMS`) + walidacja danych w `tools/balance.html`; 2.6 = tłumaczona etykieta rodzaju w katalogu (Kolor/Cz-b, Colour/B&W); 3.0 = wygląd w stylu iOS (pasek kart, listy grupowane, ikony SVG, jasny/ciemny) + karta wyniku z paskiem tonów GRKit i paskami „Dlaczego”; 3.1 = zawsze tryb ciemny (także manifest i pasek statusu).
 - Ścieżki względne (`./…`) — wymagane dla GitHub Pages.
 - **Po zmianie plików podbij wersję**: `CACHE_NAME` w `sw.js` i `?v=N` przy `films.js` i `app.js`
-  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v15, `films.js?v=12`, `app.js?v=13`).
+  w `index.html` **oraz** w `APP_ASSETS` w `sw.js` (`CACHE_NAME` obecnie v16, `films.js?v=12`, `app.js?v=13`).
   To techniczny numer cache, niezależny od wersji aplikacji powyżej. Zmiana `CACHE_NAME` = zmiana
   bajtów `sw.js`, a to wyzwala aktualizację u użytkowników — bez niej zainstalowane PWA nie odświeżą się.
 - Aktualizacja PWA (od v2.1): SW pobiera pliki z `cache: "no-cache"` (omija ~10-min HTTP cache

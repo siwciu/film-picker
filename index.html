@@ -3,11 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="FilmPicker">
   <meta name="description" content="Dobierz filmlook GRKit do tematu i światła." id="meta-description">
   <title>FilmPicker · GRKit</title>
@@ -15,40 +14,25 @@
   <link rel="icon" href="./icon.png" type="image/png">
   <link rel="apple-touch-icon" href="./icon.png">
   <style>
-    /* iOS system colours: light by default, dark from the phone setting. */
+    /* iOS dark system colours — always dark, whatever the phone setting. */
     :root {
-      color-scheme: light dark;
-      --bg: #f2f2f7;
-      --group: #ffffff;
-      --fill: #e3e3e8;
-      --separator: #c6c6c8;
-      --label: #000000;
-      --secondary: #6c6c70;
-      --accent: #ff9500;
-      --accent-text: #c45f00;
+      color-scheme: dark;
+      --bg: #000000;
+      --group: #1c1c1e;
+      --fill: #2c2c2e;
+      --separator: #38383a;
+      --label: #ffffff;
+      --secondary: #98989f;
+      --accent: #ff9f0a;
+      --accent-text: #ff9f0a;
       --on-accent: #000000;
-      --bar: rgba(249, 249, 249, .86);
-      --bar-line: rgba(0, 0, 0, .18);
-      --pressed: #d1d1d6;
+      --bar: rgba(22, 22, 24, .84);
+      --bar-line: rgba(255, 255, 255, .15);
+      --pressed: #3a3a3c;
       --tab-inactive: #8e8e93;
       --tile-radius: 7px;
       --group-radius: 12px;
       --tabbar-height: 50px;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #000000;
-        --group: #1c1c1e;
-        --fill: #2c2c2e;
-        --separator: #38383a;
-        --label: #ffffff;
-        --secondary: #98989f;
-        --accent: #ff9f0a;
-        --accent-text: #ff9f0a;
-        --bar: rgba(22, 22, 24, .84);
-        --bar-line: rgba(255, 255, 255, .15);
-        --pressed: #3a3a3c;
-      }
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -195,7 +179,7 @@
     <header class="navbar">
       <div class="navbar-inner">
         <button class="nav-button nav-back" id="nav-back" type="button" hidden></button>
-        <span class="nav-title">FilmPicker<span class="app-version" id="app-version">v3.0</span></span>
+        <span class="nav-title">FilmPicker<span class="app-version" id="app-version">v3.1</span></span>
         <button class="nav-button nav-trailing" id="nav-trailing" type="button" hidden></button>
       </div>
       <div class="progress" id="progress" aria-hidden="true"></div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "filmpicker-v15";
+const CACHE_NAME = "filmpicker-v16";
 const APP_ASSETS = [
   "./",
   "./index.html",
